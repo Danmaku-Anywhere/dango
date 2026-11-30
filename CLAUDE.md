@@ -4,8 +4,8 @@
 
 dango is a declarative danmaku source manifest engine. A source is described by a JSON manifest the engine interprets at runtime, so adding or fixing a source needs no per-source fetch code. It ships as two versioned libraries a host application consumes:
 
-- `packages/dango` (`@mr-quin/dango`): the engine. Library-shippable: no `chrome.*`, `window`, DOM, or `node:` builtins. Runs in a browser, a service worker, or Node.
-- `packages/dango-manifests` (`@mr-quin/dango-manifests`): the built-in manifests (JSON) plus their fixtures and per-source tests. Depends on the engine for tests only; the published package is data.
+- `packages/dango` (`@danmaku-anywhere/dango`): the engine. Library-shippable: no `chrome.*`, `window`, DOM, or `node:` builtins. Runs in a browser, a service worker, or Node.
+- `packages/dango-manifests` (`@danmaku-anywhere/dango-manifests`): the built-in manifests (JSON) plus their fixtures and per-source tests. Depends on the engine for tests only; the published package is data.
 
 Each package has an `AGENTS.md` with its conventions and gotchas. Read it before working in that package.
 
@@ -17,7 +17,7 @@ Do not commit spec, design, or planning documents to this repo, and do not inclu
 
 This repo is bun-first. Do not introduce pnpm, npm, yarn, vitest, biome, or prettier.
 
-`bun test` resolves `@mr-quin/dango` from `dist`, so run `bun run build` before testing the manifests package (`bun run check` and CI do this for you).
+`bun test` resolves `@danmaku-anywhere/dango` from `dist`, so run `bun run build` before testing the manifests package (`bun run check` and CI do this for you).
 
 ## Code style
 

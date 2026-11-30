@@ -13,7 +13,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { FetchLike } from '@mr-quin/dango'
+import type { FetchLike } from '@danmaku-anywhere/dango'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const cookiesPath = join(here, 'health-cookies.json')

@@ -3,7 +3,7 @@ name: Release
 # Publishes both packages to npm on a version tag (e.g. v0.4.0) via OIDC
 # trusted publishing — no NPM_TOKEN. Prerequisites (configured outside this repo):
 #   - a `release` GitHub environment
-#   - a trusted publisher on npm for @mr-quin/dango AND @mr-quin/dango-manifests
+#   - a trusted publisher on npm for @danmaku-anywhere/dango AND @danmaku-anywhere/dango-manifests
 #     (repo Danmaku-Anywhere/dango, workflow release.yml, environment release)
 
 on:
@@ -60,7 +60,7 @@ jobs:
       - run: bun run lint
       - run: bun run format:check
       - run: bun test
-      - name: Publish @mr-quin/dango
+      - name: Publish @danmaku-anywhere/dango
         working-directory: packages/dango
         run: |
           name=$(node -p "require('./package.json').name")
@@ -79,7 +79,7 @@ jobs:
           else
             npm publish --access public
           fi
-      - name: Publish @mr-quin/dango-manifests
+      - name: Publish @danmaku-anywhere/dango-manifests
         working-directory: packages/dango-manifests
         run: |
           name=$(node -p "require('./package.json').name")

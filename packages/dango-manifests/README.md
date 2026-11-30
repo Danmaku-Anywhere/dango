@@ -1,6 +1,6 @@
-# @mr-quin/dango-manifests
+# @danmaku-anywhere/dango-manifests
 
-Built-in dango manifests for a curated set of danmaku sources. Each manifest is a JSON file declaring the search/episodes/danmaku pipelines a [@mr-quin/dango](../dango/README.md) `ManifestRunner` interprets at runtime, with no per-source TypeScript fetching code.
+Built-in dango manifests for a curated set of danmaku sources. Each manifest is a JSON file declaring the search/episodes/danmaku pipelines a [@danmaku-anywhere/dango](../dango/README.md) `ManifestRunner` interprets at runtime, with no per-source TypeScript fetching code.
 
 This package is data, not code. There is no `index.ts`: consumers import each manifest JSON directly via the `./manifests/*` subpath export.
 
@@ -15,8 +15,8 @@ This package is data, not code. There is no `index.ts`: consumers import each ma
 ## Usage
 
 ```ts
-import { ManifestRunner, zManifest } from '@mr-quin/dango'
-import builtinDandanplay from '@mr-quin/dango-manifests/manifests/dandanplay.json' with { type: 'json' }
+import { ManifestRunner, zManifest } from '@danmaku-anywhere/dango'
+import builtinDandanplay from '@danmaku-anywhere/dango-manifests/manifests/dandanplay.json' with { type: 'json' }
 
 const runner = new ManifestRunner(zManifest.parse(builtinDandanplay), {
   fetcher,
@@ -29,8 +29,8 @@ const results = await runner.runSearch({ q: 'frieren' })
 A host can discover and fetch manifests over a CDN without bundling this package. jsDelivr and unpkg serve the published files: read `catalog.json` for the index, then fetch each entry's `file` path.
 
 ```
-https://cdn.jsdelivr.net/npm/@mr-quin/dango-manifests@<version>/catalog.json
-https://cdn.jsdelivr.net/npm/@mr-quin/dango-manifests@<version>/<file>
+https://cdn.jsdelivr.net/npm/@danmaku-anywhere/dango-manifests@<version>/catalog.json
+https://cdn.jsdelivr.net/npm/@danmaku-anywhere/dango-manifests@<version>/<file>
 ```
 
 Each catalog entry has `id`, `name`, `version`, `apiVersion`, `file`, and `minEngineVersion` when the manifest declares one. Gate entries with the engine's `checkManifestCompatibility` before fetching. Pin a `<version>` for reproducibility.

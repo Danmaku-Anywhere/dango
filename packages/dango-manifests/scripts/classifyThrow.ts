@@ -4,7 +4,7 @@ import {
   HttpStatusError,
   JsonataTimeoutError,
   NetworkError,
-} from '@mr-quin/dango'
+} from '@danmaku-anywhere/dango'
 
 const BLOCKED_STATUSES = new Set([403, 451])
 const BLOCKED_MESSAGE_PATTERN =

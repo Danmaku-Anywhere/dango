@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Ships the JSON manifests that drive [@mr-quin/dango](../dango/AGENTS.md). One manifest per source. This package is data + tests + a manual live smoke; engine logic lives in dango.
+Ships the JSON manifests that drive [@danmaku-anywhere/dango](../dango/AGENTS.md). One manifest per source. This package is data + tests + a manual live smoke; engine logic lives in dango.
 
 ## Layout
 
@@ -56,7 +56,7 @@ The search `type` label lives on the parent group; bind it (`$tn := typeName`) b
 
 ## CI and the engine
 
-`dango-manifests` depends on `@mr-quin/dango` through `workspace:*`, which `bun install` symlinks to `packages/dango`, and the engine's `exports` point at `dist`. `.github/workflows/ci.yml` runs `bun run build` before `bun test`, so the manifests tests run against the engine built from the same checkout. The release workflow does the same on the tag, so every manifest in tag X is tested against engine X. `catalog.test.ts` also parses every manifest with that engine's `zManifest`, so no manifest in tag X declares a `minEngineVersion` above X. A host gates each catalog entry with `checkManifestCompatibility` rather than the whole catalog on `packageVersion`: a release also ships manifest fixes that older engines run fine.
+`dango-manifests` depends on `@danmaku-anywhere/dango` through `workspace:*`, which `bun install` symlinks to `packages/dango`, and the engine's `exports` point at `dist`. `.github/workflows/ci.yml` runs `bun run build` before `bun test`, so the manifests tests run against the engine built from the same checkout. The release workflow does the same on the tag, so every manifest in tag X is tested against engine X. `catalog.test.ts` also parses every manifest with that engine's `zManifest`, so no manifest in tag X declares a `minEngineVersion` above X. A host gates each catalog entry with `checkManifestCompatibility` rather than the whole catalog on `packageVersion`: a release also ships manifest fixes that older engines run fine.
 
 When a manifest starts using an engine feature added after the oldest engine it should load on, set its `minEngineVersion` to the release that added the feature.
 
