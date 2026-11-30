@@ -19,6 +19,18 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.11.0] - 2026-11-29
+
+### Changed
+
 - **BREAKING:** the packages moved to the `@danmaku-anywhere` npm scope:
   `@mr-quin/dango` is now `@danmaku-anywhere/dango` and
   `@mr-quin/dango-manifests` is now `@danmaku-anywhere/dango-manifests`. Update
@@ -31,14 +43,6 @@ The engine version and the manifest `apiVersion` are tracked independently.
   five predefined entities and decimal and hex character references, and now
   decode every numeric reference, so `&#127882;` becomes the emoji where 4.x
   left it literal. HTML named entities such as `&nbsp;` stay as written.
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [0.10.1] - 2026-11-12
 
