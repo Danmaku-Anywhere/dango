@@ -13,7 +13,7 @@
  * Exists to verify each manifest's wire format still matches the live API
  * when an upstream changes things.
  */
-import { ManifestRunner, zManifest } from '@mr-quin/dango'
+import { ManifestRunner, zManifest } from '@danmaku-anywhere/dango'
 import builtinBilibili from '../src/manifests/bilibili.json' with { type: 'json' }
 import builtinDandanplay from '../src/manifests/dandanplay.json' with { type: 'json' }
 import builtinTencent from '../src/manifests/tencent.json' with { type: 'json' }

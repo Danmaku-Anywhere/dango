@@ -134,7 +134,7 @@ breaking changes `**BREAKING:**` in `CHANGELOG.md`. After `1.0.0`, accepting a
 newer manifest format (adding an integer to `SUPPORTED_API_VERSIONS`) is minor and
 dropping an old one is major.
 
-Deep imports (`@mr-quin/dango/dist/...`), anything marked `@internal`, names
+Deep imports (`@danmaku-anywhere/dango/dist/...`), anything marked `@internal`, names
 prefixed `_`, and undocumented behavior are never public API. Do not import them.
 
 The manifest format is the more stable of the two contracts and is versioned

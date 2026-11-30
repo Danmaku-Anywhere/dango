@@ -7,7 +7,7 @@ import {
   ENGINE_VERSION,
   requiredMinEngineVersion,
   zManifest,
-} from '@mr-quin/dango'
+} from '@danmaku-anywhere/dango'
 import {
   generateCatalog,
   serialize,

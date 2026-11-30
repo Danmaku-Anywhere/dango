@@ -1,5 +1,5 @@
 {
-  "name": "@mr-quin/dango",
+  "name": "@danmaku-anywhere/dango",
   "version": "0.10.1",
   "description": "Declarative danmaku source manifest engine",
   "author": "Mr-Quin",

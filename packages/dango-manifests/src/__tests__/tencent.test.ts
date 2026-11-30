@@ -1,5 +1,5 @@
-import type { FetchLike } from '@mr-quin/dango'
-import { zManifest } from '@mr-quin/dango'
+import type { FetchLike } from '@danmaku-anywhere/dango'
+import { zManifest } from '@danmaku-anywhere/dango'
 import { describe, expect, it } from 'bun:test'
 import builtinTencent from '../manifests/tencent.json' with { type: 'json' }
 import { ContractRunner, createContractRunner } from './contractRunner.js'

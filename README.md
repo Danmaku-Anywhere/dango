@@ -6,10 +6,10 @@ A dango is a stack of items on a skewer. Each source is a stack of pipeline step
 
 ## Packages
 
-| Package                                                | Description                                                                                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`@mr-quin/dango`](packages/dango)                     | The engine. `ManifestRunner`, the manifest schema, the JSONata pipeline, http/proto/url-match. Library-shippable, no platform assumptions. |
-| [`@mr-quin/dango-manifests`](packages/dango-manifests) | Built-in manifests (JSON) for the danmaku sources, plus fixtures and per-source tests.                                                     |
+| Package                                                         | Description                                                                                                                                |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`@danmaku-anywhere/dango`](packages/dango)                     | The engine. `ManifestRunner`, the manifest schema, the JSONata pipeline, http/proto/url-match. Library-shippable, no platform assumptions. |
+| [`@danmaku-anywhere/dango-manifests`](packages/dango-manifests) | Built-in manifests (JSON) for the danmaku sources, plus fixtures and per-source tests.                                                     |
 
 ## Quick start
 
@@ -20,8 +20,8 @@ bun run check      # build + type-check + lint + format:check + test
 ```
 
 ```ts
-import { ManifestRunner, zManifest } from '@mr-quin/dango'
-import bilibili from '@mr-quin/dango-manifests/manifests/bilibili.json' with { type: 'json' }
+import { ManifestRunner, zManifest } from '@danmaku-anywhere/dango'
+import bilibili from '@danmaku-anywhere/dango-manifests/manifests/bilibili.json' with { type: 'json' }
 
 const runner = new ManifestRunner(zManifest.parse(bilibili))
 const seasons = await runner.runSearch({ q: 'frieren' })

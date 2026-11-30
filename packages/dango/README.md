@@ -1,4 +1,4 @@
-# @mr-quin/dango
+# @danmaku-anywhere/dango
 
 Declarative engine for fetching danmaku from arbitrary sources. Each source is described by a JSON manifest the engine interprets, with no per-source TypeScript needed. A host application uses dango to talk to DanDanPlay, Bilibili, Tencent, and user-added servers without shipping fetch code per source.
 
@@ -32,7 +32,7 @@ Dango stops at "manifest in, raw items out."
 ## Public API
 
 ```ts
-import { ManifestRunner, zManifest } from '@mr-quin/dango'
+import { ManifestRunner, zManifest } from '@danmaku-anywhere/dango'
 
 const manifest = zManifest.parse(manifestJson)
 const runner = new ManifestRunner(manifest, { fetcher: hostFetcher })
@@ -81,7 +81,7 @@ Dango assumes manifests are **trusted code**. Official manifests are vetted by t
 
 ## Manifests live in a separate package
 
-This package is the engine only. The actual manifests for real sources live in the sibling [`@mr-quin/dango-manifests`](../dango-manifests) package, alongside their fixtures and per-source tests. That package depends on the engine; a host application typically depends on both.
+This package is the engine only. The actual manifests for real sources live in the sibling [`@danmaku-anywhere/dango-manifests`](../dango-manifests) package, alongside their fixtures and per-source tests. That package depends on the engine; a host application typically depends on both.
 
 ## Stability
 
