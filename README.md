@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/dango.svg" width="160" alt="A skewer of three dango: pink, cream and mint"></p>
+
 # dango
 
 Declarative danmaku source manifest engine. A danmaku source is described by a JSON manifest the engine interprets at runtime, so adding or fixing a source needs no per-source fetch code.
