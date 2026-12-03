@@ -1,6 +1,8 @@
 # Changelog
 
-All notable changes to dango (`@mr-quin/dango` and `@mr-quin/dango-manifests`)
+All notable changes to dango (`@danmaku-anywhere/dango` and
+`@danmaku-anywhere/dango-manifests`, published as `@mr-quin/dango` and
+`@mr-quin/dango-manifests` up to 0.10.1)
 are documented here.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -23,12 +25,38 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Fixed
 
-- `@mr-quin/dango-manifests`: sohu (搜狐视频) search returned
+- `@danmaku-anywhere/dango-manifests`: sohu (搜狐视频) search returned
   `{"data":{"is_empty":1}}` for every keyword because the upstream endpoint
   now requires a signed request. The query carries `fpc`, `timeStamp` and
   `code = md5(timeStamp + fpc + secret)`. (sohu manifest `0.5.0` → `0.5.1`.)
 
 ### Security
+
+## [0.11.0] - 2026-11-29
+
+### Changed
+
+- **BREAKING:** the packages moved to the `@danmaku-anywhere` npm scope:
+  `@mr-quin/dango` is now `@danmaku-anywhere/dango` and
+  `@mr-quin/dango-manifests` is now `@danmaku-anywhere/dango-manifests`. Update
+  the dependency names and imports; the `@mr-quin` packages get no further
+  releases.
+- `@danmaku-anywhere/dango` now requires jsonata 2.3.0 or later, up from 2.0.6, because
+  2.3.0 fixes a code execution vulnerability
+  ([GHSA-3x2j-862j-x779](https://github.com/advisories/GHSA-3x2j-862j-x779)).
+- `@danmaku-anywhere/dango` now uses fast-xml-parser 5. XML responses still decode the
+  five predefined entities and decimal and hex character references, and now
+  decode every numeric reference, so `&#127882;` becomes the emoji where 4.x
+  left it literal. HTML named entities such as `&nbsp;` stay as written.
+
+## [0.10.1] - 2026-11-12
+
+The repository moved to the Danmaku-Anywhere organization. No code changes.
+
+### Changed
+
+- The packages' `repository` URL now points at
+  `github.com/Danmaku-Anywhere/dango`, and releases publish from there.
 
 ## [0.10.0] - 2026-10-13
 

@@ -1,4 +1,4 @@
-import type { FetchLike } from '@mr-quin/dango'
+import type { FetchLike } from '@danmaku-anywhere/dango'
 import { describe, expect, it } from 'bun:test'
 import builtinHanjutv from '../manifests/hanjutv.json' with { type: 'json' }
 import danmuFixture from './fixtures/hanjutv-danmu.json' with { type: 'json' }

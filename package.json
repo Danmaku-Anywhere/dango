@@ -9,23 +9,22 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "bun run --filter '@mr-quin/dango' build && bun run catalog",
+    "build": "bun run --filter '@danmaku-anywhere/dango' build && bun run catalog",
     "type-check": "bun run --filter '*' type-check",
     "test": "bun test",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "catalog": "bun run --filter '@mr-quin/dango-manifests' catalog",
-    "catalog:check": "bun run --filter '@mr-quin/dango-manifests' catalog:check",
+    "catalog": "bun run --filter '@danmaku-anywhere/dango-manifests' catalog",
+    "catalog:check": "bun run --filter '@danmaku-anywhere/dango-manifests' catalog:check",
     "health": "bun run packages/dango-manifests/scripts/health.ts",
     "bump": "bun run scripts/bump-version.ts",
-    "check": "bun run build && bun run type-check && bun run lint && bun run format:check && bun run catalog:check && bun test"
+    "check": "bun run catalog:check && bun run build && bun run type-check && bun run lint && bun run format:check && bun test"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/js-md5": "^0.7.2",
-    "oxfmt": "^0.53.0",
-    "oxlint": "^0.15.0",
-    "typescript": "^6.0.3"
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2"
   }
 }

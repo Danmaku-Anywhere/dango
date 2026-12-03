@@ -4,7 +4,7 @@ import {
   HostNotAllowedError,
   HttpStatusError,
   NetworkError,
-} from '@mr-quin/dango'
+} from '@danmaku-anywhere/dango'
 import { classifyThrow } from '../../scripts/classifyThrow.js'
 
 const TARGET = 'https://api.example.com/x'
