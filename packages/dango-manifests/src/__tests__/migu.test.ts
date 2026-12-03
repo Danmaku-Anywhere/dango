@@ -1,4 +1,4 @@
-import type { FetchLike } from '@mr-quin/dango'
+import type { FetchLike } from '@danmaku-anywhere/dango'
 import { describe, expect, it } from 'bun:test'
 import builtinMigu from '../manifests/migu.json' with { type: 'json' }
 import contentInfoFixture from './fixtures/migu-content-info.json' with { type: 'json' }

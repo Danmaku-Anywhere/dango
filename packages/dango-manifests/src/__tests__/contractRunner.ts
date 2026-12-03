@@ -9,7 +9,7 @@ import {
   zParseUrlOutput,
   zSearchRow,
   zSeasonRow,
-} from '@mr-quin/dango'
+} from '@danmaku-anywhere/dango'
 
 interface Parser {
   safeParse(value: unknown): {

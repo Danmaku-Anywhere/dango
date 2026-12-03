@@ -15,7 +15,11 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { type Manifest, ManifestRunner, zManifest } from '@mr-quin/dango'
+import {
+  type Manifest,
+  ManifestRunner,
+  zManifest,
+} from '@danmaku-anywhere/dango'
 import { classifyThrow, type Diagnostics } from './classifyThrow.js'
 import { realFetcher } from './realFetcher.js'
 
