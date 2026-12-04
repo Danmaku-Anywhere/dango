@@ -52,6 +52,8 @@ The search `type` label lives on the parent group; bind it (`$tn := typeName`) b
 
 ## Sohu (`sohu`)
 
+Search must be signed or the API answers `{"data":{"is_empty":1}}` for every keyword: the request carries `fpc` (any 32-hex md5, it need not be a real fingerprint), `timeStamp` (ms epoch) and `code = $md5(timeStamp & fpc & 'vxWaXm3C5SA9&fpc')`. The other query params are still required; `key` plus the signature alone also returns `is_empty`.
+
 `t.c` is a decimal RGB string for most comments but a `#RRGGBB` hex string for some, so the manifest branches on a leading `#`. Treating every value as hex overflows past `0xFFFFFF`.
 
 ## CI and the engine
