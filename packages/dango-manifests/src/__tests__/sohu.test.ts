@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it, setSystemTime } from 'bun:test'
 import { createHash } from 'node:crypto'
 import builtinSohu from '../manifests/sohu.json' with { type: 'json' }
 import searchFixture from './fixtures/sohu-search.json' with { type: 'json' }
@@ -20,6 +20,10 @@ import { mockFetcher } from './mockFetcher.js'
  */
 
 describe('sohu manifest', () => {
+  afterEach(() => {
+    setSystemTime()
+  })
+
   it('search: keeps site=1 albums, strips markers and parses the meta type', async () => {
     const { fetcher, calls } = mockFetcher({
       'https://m.so.tv.sohu.com/search/pc/keyword': {
@@ -29,6 +33,7 @@ describe('sohu manifest', () => {
     const runner = createContractRunner(builtinSohu, {
       fetcher,
     })
+    setSystemTime(new Date('2024-01-01T00:00:00Z'))
 
     const result = await runner.runSearch({ q: '法医秦明' })
 
@@ -37,12 +42,11 @@ describe('sohu manifest', () => {
     expect(params.get('key')).toBe('法医秦明')
     expect(params.get('type')).toBe('1')
     const fpc = params.get('fpc') ?? ''
-    const timeStamp = params.get('timeStamp') ?? ''
     expect(fpc).toMatch(/^[0-9a-f]{32}$/)
-    expect(timeStamp).toMatch(/^\d{13}$/)
+    expect(params.get('timeStamp')).toBe('1704067200000')
     expect(params.get('code')).toBe(
       createHash('md5')
-        .update(`${timeStamp}${fpc}vxWaXm3C5SA9&fpc`)
+        .update(`1704067200000${fpc}vxWaXm3C5SA9&fpc`)
         .digest('hex')
     )
 
