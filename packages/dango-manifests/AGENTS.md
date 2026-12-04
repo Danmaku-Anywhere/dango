@@ -21,6 +21,7 @@ One manifest for the official API, a proxy, or a self-hosted server; `hosts: ['*
 - Danmaku `protobuf` is the default variant; it decodes against `protoDescriptors.bili` (regenerate with `scripts/gen-proto-descriptors.ts` in dango-manifests). Past the last segment bilibili returns 304, opted into with `acceptStatus: [304]`.
 - Modes 2 and 3 collapse to mode 1; modes outside `{1,4,5,6}` are dropped.
 - User uploads: `configSchema.includeUserUploads` gates a third search through a `forEach` whose `in` is `[]` when off. UGC variants of `episodes` / `season` / `parseUrl` are selected by `$exists(bvid) and $not($exists(seasonId))`; the `seasonId` half matters because a pgc episode also carries a `bvid`. Season identity is the landed `bvid`, not the collection id. `urlMatch` claims `/video/BV...` and `/video/av...` pages regardless of the checkbox, since the host matches it before config is in scope.
+- Search is region-filtered: `media_bangumi` and `media_ft` drop licensed titles for callers outside mainland China, answering `code: 0, numResults: 0` with no error whatever cookies are sent (seen with 葬送的芙莉莲, 鬼灭之刃, 进击的巨人). Bilibili-produced titles (凡人修仙传, 灵笼) and `search_type=video` answer cold. An empty overseas probe is a catalog question, not a buvid / `ExClimbWuzhi` activation problem; the health query uses a domestic title for that reason.
 
 ## Tencent (`tencent`)
 
