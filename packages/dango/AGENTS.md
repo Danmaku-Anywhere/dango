@@ -21,7 +21,7 @@ Manifests are trusted code and dango is not a sandbox; the guards are listed in 
 - **Header rewriting is host-side.** The engine only hands `rewriteHeaders` to `FetchLike.init`; the host decides how to apply them.
 - **`request.headers`** is either a static `{ Name: expr }` record or one expression that evaluates to a `{ Name: value }` object. Use the latter for dynamic names (user-supplied auth headers in `dandanplay`).
 - **`request.acceptStatus`** lists extra HTTP statuses to parse as success (2xx is always accepted). `bilibili`'s protobuf segment loop uses it because bilibili returns `304` for "no more data".
-- **`forEach.breakOn`** stops the loop early; sequential only (the schema rejects it with `concurrency > 1`). Truthy stops after including the current iteration. `tencent`'s episodes pipeline uses it for cursor pagination.
+- **`forEach.breakOn`** stops the loop early; sequential only (the schema rejects it with `concurrency > 1`). Truthy stops after including the current iteration. `youku`'s episodes pipeline uses it to stop at the first short page.
 - **`forEach` failure handling** is a host policy, not a manifest field. By default the first failure cancels in-flight siblings and rejects; the `continueOnError` RunOption skips failed iterations and returns partial results. A genuine abort always propagates.
 - **Protobuf descriptors** are generated from `.proto` via `dango-manifests/scripts/gen-proto-descriptors.ts`.
 - **Identity is the host's concern.** The engine and the manifests say nothing about which configuration a season belongs to. `zManifest` strips unknown keys, so an older manifest that still carries `identityFields` parses and the key is dropped.

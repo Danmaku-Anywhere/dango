@@ -125,8 +125,23 @@ const pageServerUrl =
  * answers any page_context it does not recognise (empty, or an
  * episode_begin range) with the first page, and lists every page's own
  * page_context in module_params.tabs when there is more than one page.
+ *
+ * `overlap` repeats the last N items of the previous page at the top of each
+ * later page, with a page-specific image_url so the copies are not identical.
+ * `episodeAll` replaces the details page's episode_all; null leaves it out.
  */
-function tabbedEpisodeList(total: number, trailers = new Set<number>()) {
+function tabbedEpisodeList(
+  total: number,
+  opts: {
+    trailers?: Set<number>
+    overlap?: number
+    episodeAll?: string | null
+  } = {}
+) {
+  const trailers = opts.trailers ?? new Set<number>()
+  const overlap = opts.overlap ?? 0
+  const episodeAll =
+    opts.episodeAll === undefined ? String(total) : opts.episodeAll
   const pageCount = Math.ceil(total / 100)
   const tabs = Array.from({ length: pageCount }, (_, i) => ({
     begin: i * 100 + 1,
@@ -154,7 +169,9 @@ function tabbedEpisodeList(total: number, trailers = new Set<number>()) {
                           item_params: {
                             'report.cid': 'mzc00200qkxg2td',
                             title: '测试剧',
-                            episode_all: String(total),
+                            ...(episodeAll === null
+                              ? {}
+                              : { episode_all: episodeAll }),
                           },
                         },
                       ],
@@ -169,13 +186,18 @@ function tabbedEpisodeList(total: number, trailers = new Set<number>()) {
     }
     const match = /page_num=(\d+)/.exec(body.pageParams.page_context ?? '')
     const pageNum = match ? Number(match[1]) : 0
-    const start = pageNum * 100 + 1
-    const page = makeEpisodePage(start, Math.min(100, total - start + 1))
+    const pageStart = pageNum * 100 + 1
+    const start = pageNum === 0 ? pageStart : pageStart - overlap
+    const page = makeEpisodePage(
+      start,
+      Math.min(100, total - pageStart + 1) + pageStart - start
+    )
     for (const item of page.data.module_list_datas[0].module_datas[0]
       .item_data_lists.item_datas) {
       if (trailers.has(Number(item.item_params.title))) {
         item.item_params.is_trailer = '1'
       }
+      item.item_params.image_url += `?page=${pageNum}`
     }
     const moduleData = page.data.module_list_datas[0].module_datas[0] as {
       module_params?: { tabs: string }
@@ -360,7 +382,7 @@ describe('tencent manifest', () => {
 
   it('drops trailers without ending the list early', async () => {
     const { fetcher, calls } = mockFetcher({
-      [pageServerUrl]: tabbedEpisodeList(150, new Set([50, 120])),
+      [pageServerUrl]: tabbedEpisodeList(150, { trailers: new Set([50, 120]) }),
     })
     const runner = createContractRunner(builtinTencent, { fetcher })
 
@@ -398,6 +420,88 @@ describe('tencent manifest', () => {
       indexedId: vid,
       episodeNumber: n,
     })
+  })
+
+  it('lists an item once when pages overlap', async () => {
+    const { fetcher, calls } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(250, { overlap: 10 }),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runEpisodes({
+      cid: 'mzc00200qkxg2td',
+    })) as Array<{ providerIds: { vid: string }; imageUrl: string }>
+
+    const vids = result.map((r) => r.providerIds.vid)
+    expect(calls).toHaveLength(3)
+    expect(result).toHaveLength(250)
+    expect(new Set(vids).size).toBe(250)
+    expect(vids.slice(95, 105)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `vid_${96 + i}`)
+    )
+    expect(result[99].imageUrl).toBe('https://example.com/100.jpg?page=0')
+  })
+
+  it('parseUrl resolves an item repeated on two pages', async () => {
+    const { fetcher } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(150, { overlap: 10 }),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runParseUrl(
+      'https://v.qq.com/x/cover/mzc00200qkxg2td/vid_95.html'
+    )) as { episodeMeta?: { indexedId: string; imageUrl: string } }
+
+    expect(result.episodeMeta).toMatchObject({
+      indexedId: 'vid_95',
+      imageUrl: 'https://example.com/95.jpg?page=0',
+    })
+  })
+
+  it('parseUrl gives no episodeMeta for a trailer', async () => {
+    const { fetcher } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(119, { trailers: new Set([105]) }),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runParseUrl(
+      'https://v.qq.com/x/cover/mzc00200qkxg2td/vid_105.html'
+    )) as { seasonInsert: { title: string }; episodeMeta?: unknown }
+
+    expect(result.seasonInsert.title).toBe('测试剧')
+    expect(result.episodeMeta).toBeUndefined()
+  })
+
+  it.each([[''], ['N/A'], [null]])(
+    'parseUrl omits episodeCount when episode_all is %p',
+    async (episodeAll) => {
+      const { fetcher } = mockFetcher({
+        [pageServerUrl]: tabbedEpisodeList(30, { episodeAll }),
+      })
+      const runner = createContractRunner(builtinTencent, { fetcher })
+
+      const result = (await runner.runParseUrl(
+        'https://v.qq.com/x/cover/mzc00200qkxg2td/vid_5.html'
+      )) as { seasonInsert: Record<string, unknown> }
+
+      expect(result.seasonInsert.title).toBe('测试剧')
+      expect(result.seasonInsert).not.toHaveProperty('episodeCount')
+    }
+  )
+
+  it('stops after 20 pages past the first', async () => {
+    const { fetcher, calls } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(2500),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runEpisodes({
+      cid: 'mzc00200qkxg2td',
+    })) as Array<{ providerIds: { vid: string } }>
+
+    expect(calls).toHaveLength(21)
+    expect(result).toHaveLength(2100)
+    expect(result[2099].providerIds.vid).toBe('vid_2100')
   })
 
   it('runs the two-phase danmaku flow and emits {p, m} CommentEntity rows', async () => {

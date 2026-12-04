@@ -24,7 +24,7 @@ One manifest for the official API, a proxy, or a self-hosted server; `hosts: ['*
 
 ## Tencent (`tencent`)
 
-POST endpoints with JSON bodies. Episode pagination uses `forEach.breakOn`, so it runs sequentially. `content_style` is a JSON string; the color falls back to white when it is missing or unparseable.
+POST endpoints with JSON bodies. Tencent ignores a page_context it did not issue and answers with the first page again, so `episodes` and `parseUrl` fetch the first page and then each page its `module_params.tabs` lists, with that tab's own `page_context` (at most 20 more). Pages can repeat items, so rows are deduplicated by `vid` keeping the first copy; `$distinct` compares whole objects pairwise and is too slow at thousands of rows. `content_style` is a JSON string; the color falls back to white when it is missing or unparseable.
 
 ## Mango (`mango`)
 
