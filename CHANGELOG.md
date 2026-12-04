@@ -36,6 +36,10 @@ The engine version and the manifest `apiVersion` are tracked independently.
   collecting, and list an item once. `parseUrl` also emits `episodeCount` as
   a number; Tencent sends it as a string. (tencent manifest `0.5.0` →
   `0.5.1`.)
+- `@danmaku-anywhere/dango-manifests`: sohu (搜狐视频) search returned
+  `{"data":{"is_empty":1}}` for every keyword because the upstream endpoint
+  now requires a signed request. The query carries `fpc`, `timeStamp` and
+  `code = md5(timeStamp + fpc + secret)`. (sohu manifest `0.5.0` → `0.5.1`.)
 
 ### Security
 
