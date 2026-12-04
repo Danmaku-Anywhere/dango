@@ -117,6 +117,98 @@ function makeEpisodePage(start: number, count: number) {
   }
 }
 
+const pageServerUrl =
+  'https://pbaccess.video.qq.com/trpc.universal_backend_service.page_server_rpc.PageServer/GetPageData?video_appid=3000010&vversion_name=8.2.96&vversion_platform=2'
+
+/**
+ * Mimics GetPageData for a cover with `total` items. Like the real server, it
+ * answers any page_context it does not recognise (empty, or an
+ * episode_begin range) with the first page, and lists every page's own
+ * page_context in module_params.tabs when there is more than one page.
+ *
+ * `overlap` repeats the last N items of the previous page at the top of each
+ * later page, with a page-specific image_url so the copies are not identical.
+ * `episodeAll` replaces the details page's episode_all; null leaves it out.
+ */
+function tabbedEpisodeList(
+  total: number,
+  opts: {
+    trailers?: Set<number>
+    overlap?: number
+    episodeAll?: string | null
+  } = {}
+) {
+  const trailers = opts.trailers ?? new Set<number>()
+  const overlap = opts.overlap ?? 0
+  const episodeAll =
+    opts.episodeAll === undefined ? String(total) : opts.episodeAll
+  const pageCount = Math.ceil(total / 100)
+  const tabs = Array.from({ length: pageCount }, (_, i) => ({
+    begin: i * 100 + 1,
+    end: Math.min((i + 1) * 100, total),
+    selected: i === 0,
+    page_context: `cid=mzc00200qkxg2td&page_num=${i}&page_size=100&req_type=6`,
+  }))
+  return (_url: string, init: unknown): MockResponse => {
+    const body = JSON.parse((init as { body: string }).body) as {
+      pageParams: { page_id: string; page_context?: string }
+    }
+    if (body.pageParams.page_id === 'detail_page_introduction') {
+      return {
+        body: JSON.stringify({
+          ret: 0,
+          data: {
+            module_list_datas: [
+              {
+                module_datas: [
+                  {
+                    item_data_lists: {
+                      item_datas: [
+                        {
+                          item_type: 1,
+                          item_params: {
+                            'report.cid': 'mzc00200qkxg2td',
+                            title: '测试剧',
+                            ...(episodeAll === null
+                              ? {}
+                              : { episode_all: episodeAll }),
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+      }
+    }
+    const match = /page_num=(\d+)/.exec(body.pageParams.page_context ?? '')
+    const pageNum = match ? Number(match[1]) : 0
+    const pageStart = pageNum * 100 + 1
+    const start = pageNum === 0 ? pageStart : pageStart - overlap
+    const page = makeEpisodePage(
+      start,
+      Math.min(100, total - pageStart + 1) + pageStart - start
+    )
+    for (const item of page.data.module_list_datas[0].module_datas[0]
+      .item_data_lists.item_datas) {
+      if (trailers.has(Number(item.item_params.title))) {
+        item.item_params.is_trailer = '1'
+      }
+      item.item_params.image_url += `?page=${pageNum}`
+    }
+    const moduleData = page.data.module_list_datas[0].module_datas[0] as {
+      module_params?: { tabs: string }
+    }
+    if (pageCount > 1) {
+      moduleData.module_params = { tabs: JSON.stringify(tabs) }
+    }
+    return { body: JSON.stringify(page) }
+  }
+}
+
 const danmakuBase = {
   segment_start: 0,
   segment_span: 30000,
@@ -249,26 +341,11 @@ describe('tencent manifest', () => {
     expect(result[0].providerIds.cid).toBe('fallback-1')
   })
 
-  it('paginates episodes and stops on partial page via breakOn', async () => {
-    let pageCalls = 0
+  it('fetches each page Tencent lists in tabs, ignoring episode_begin contexts', async () => {
     const { fetcher, calls } = mockFetcher({
-      'https://pbaccess.video.qq.com/trpc.universal_backend_service.page_server_rpc.PageServer/GetPageData?video_appid=3000010&vversion_name=8.2.96&vversion_platform=2':
-        () => {
-          // Two full pages (100), then a partial page (45). breakOn fires on
-          // the partial page and the loop stops without fetching a 4th page.
-          const pageIdx = pageCalls++
-          if (pageIdx === 0)
-            return { body: JSON.stringify(makeEpisodePage(1, 100)) }
-          if (pageIdx === 1)
-            return { body: JSON.stringify(makeEpisodePage(101, 100)) }
-          if (pageIdx === 2)
-            return { body: JSON.stringify(makeEpisodePage(201, 45)) }
-          throw new Error('unexpected extra page call')
-        },
+      [pageServerUrl]: tabbedEpisodeList(119),
     })
-    const runner = createContractRunner(builtinTencent, {
-      fetcher,
-    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
 
     const result = (await runner.runEpisodes({
       cid: 'mzc00200qkxg2td',
@@ -279,43 +356,152 @@ describe('tencent manifest', () => {
       alternativeTitle?: string[]
     }>
 
-    expect(calls).toHaveLength(3)
-    expect(result).toHaveLength(245)
+    expect(calls).toHaveLength(2)
+    expect(result).toHaveLength(119)
+    expect(new Set(result.map((r) => r.providerIds.vid)).size).toBe(119)
     expect(result[0].providerIds.vid).toBe('vid_1')
-    expect(result[244].providerIds.vid).toBe('vid_245')
-    // play_title -> title; title (ordinal) -> episodeNumber; union_title -> alternativeTitle
+    expect(result[118].providerIds.vid).toBe('vid_119')
     expect(result[0].title).toBe('测试剧 第1话')
     expect(result[0].episodeNumber).toBe(1)
     expect(result[0].alternativeTitle).toEqual(['测试剧_1'])
   })
 
-  it('handles a series whose total fits in one (full) page', async () => {
-    // Edge case: a series returning exactly 100 episodes on page 0 should
-    // fetch page 1 (to discover it's empty), then stop. The looped-back
-    // detection happens via the empty-page → breakOn fires path.
-    let pageCalls = 0
+  it('makes one request when the cover lists no tabs', async () => {
     const { fetcher, calls } = mockFetcher({
-      'https://pbaccess.video.qq.com/trpc.universal_backend_service.page_server_rpc.PageServer/GetPageData?video_appid=3000010&vversion_name=8.2.96&vversion_platform=2':
-        () => {
-          const pageIdx = pageCalls++
-          if (pageIdx === 0) {
-            return { body: JSON.stringify(makeEpisodePage(1, 100)) }
-          }
-          // Page 1 has 0 episodes, Tencent returns either empty or looped
-          // content past the end. Empty → breakOn ($count = 0) fires → stop.
-          return { body: JSON.stringify(makeEpisodePage(101, 0)) }
-        },
+      [pageServerUrl]: tabbedEpisodeList(30),
     })
-    const runner = createContractRunner(builtinTencent, {
-      fetcher,
-    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
 
     const result = (await runner.runEpisodes({
       cid: 'mzc00200qkxg2td',
     })) as Array<{ providerIds: { vid: string } }>
 
+    expect(calls).toHaveLength(1)
+    expect(result).toHaveLength(30)
+  })
+
+  it('drops trailers without ending the list early', async () => {
+    const { fetcher, calls } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(150, { trailers: new Set([50, 120]) }),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runEpisodes({
+      cid: 'mzc00200qkxg2td',
+    })) as Array<{ providerIds: { vid: string } }>
+
+    const vids = result.map((r) => r.providerIds.vid)
     expect(calls).toHaveLength(2)
-    expect(result).toHaveLength(100)
+    expect(result).toHaveLength(148)
+    expect(vids).not.toContain('vid_50')
+    expect(vids).not.toContain('vid_120')
+    expect(vids).toContain('vid_150')
+  })
+
+  it.each([
+    ['vid_5', 5],
+    ['vid_105', 105],
+  ])('parseUrl finds %s in a 119-item cover', async (vid, n) => {
+    const { fetcher } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(119),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runParseUrl(
+      `https://v.qq.com/x/cover/mzc00200qkxg2td/${vid}.html`
+    )) as {
+      seasonInsert: { title: string; episodeCount?: number }
+      episodeMeta?: { indexedId: string; episodeNumber: number }
+    }
+
+    expect(result.seasonInsert.title).toBe('测试剧')
+    expect(result.seasonInsert.episodeCount).toBe(119)
+    expect(result.episodeMeta).toMatchObject({
+      indexedId: vid,
+      episodeNumber: n,
+    })
+  })
+
+  it('lists an item once when pages overlap', async () => {
+    const { fetcher, calls } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(250, { overlap: 10 }),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runEpisodes({
+      cid: 'mzc00200qkxg2td',
+    })) as Array<{ providerIds: { vid: string }; imageUrl: string }>
+
+    const vids = result.map((r) => r.providerIds.vid)
+    expect(calls).toHaveLength(3)
+    expect(result).toHaveLength(250)
+    expect(new Set(vids).size).toBe(250)
+    expect(vids.slice(95, 105)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `vid_${96 + i}`)
+    )
+    expect(result[99].imageUrl).toBe('https://example.com/100.jpg?page=0')
+  })
+
+  it('parseUrl resolves an item repeated on two pages', async () => {
+    const { fetcher } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(150, { overlap: 10 }),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runParseUrl(
+      'https://v.qq.com/x/cover/mzc00200qkxg2td/vid_95.html'
+    )) as { episodeMeta?: { indexedId: string; imageUrl: string } }
+
+    expect(result.episodeMeta).toMatchObject({
+      indexedId: 'vid_95',
+      imageUrl: 'https://example.com/95.jpg?page=0',
+    })
+  })
+
+  it('parseUrl gives no episodeMeta for a trailer', async () => {
+    const { fetcher } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(119, { trailers: new Set([105]) }),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runParseUrl(
+      'https://v.qq.com/x/cover/mzc00200qkxg2td/vid_105.html'
+    )) as { seasonInsert: { title: string }; episodeMeta?: unknown }
+
+    expect(result.seasonInsert.title).toBe('测试剧')
+    expect(result.episodeMeta).toBeUndefined()
+  })
+
+  it.each([[''], ['N/A'], [null]])(
+    'parseUrl omits episodeCount when episode_all is %p',
+    async (episodeAll) => {
+      const { fetcher } = mockFetcher({
+        [pageServerUrl]: tabbedEpisodeList(30, { episodeAll }),
+      })
+      const runner = createContractRunner(builtinTencent, { fetcher })
+
+      const result = (await runner.runParseUrl(
+        'https://v.qq.com/x/cover/mzc00200qkxg2td/vid_5.html'
+      )) as { seasonInsert: Record<string, unknown> }
+
+      expect(result.seasonInsert.title).toBe('测试剧')
+      expect(result.seasonInsert).not.toHaveProperty('episodeCount')
+    }
+  )
+
+  it('stops after 20 pages past the first', async () => {
+    const { fetcher, calls } = mockFetcher({
+      [pageServerUrl]: tabbedEpisodeList(2500),
+    })
+    const runner = createContractRunner(builtinTencent, { fetcher })
+
+    const result = (await runner.runEpisodes({
+      cid: 'mzc00200qkxg2td',
+    })) as Array<{ providerIds: { vid: string } }>
+
+    expect(calls).toHaveLength(21)
+    expect(result).toHaveLength(2100)
+    expect(result[2099].providerIds.vid).toBe('vid_2100')
   })
 
   it('runs the two-phase danmaku flow and emits {p, m} CommentEntity rows', async () => {

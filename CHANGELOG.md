@@ -25,6 +25,17 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Fixed
 
+- `@danmaku-anywhere/dango-manifests`: tencent `episodes` and `parseUrl`
+  could stop at the first 100 items of a cover. Later pages were requested
+  with an `episode_begin` / `episode_end` page context, which Tencent ignores
+  for some covers and answers with the first page again. 地球超新鲜第二季
+  (119 items) listed up to 第9期, each item five times, `parseUrl` failed for
+  第10期 and later, and the duplicates made `parseUrl` throw for 第1期. Both
+  pipelines now request each later page with the page context Tencent lists
+  in the first page's `tabs` (up to 20 more pages), drop trailers after
+  collecting, and list an item once. `parseUrl` also emits `episodeCount` as
+  a number; Tencent sends it as a string. (tencent manifest `0.5.0` →
+  `0.5.1`.)
 - `@danmaku-anywhere/dango-manifests`: sohu (搜狐视频) search returned
   `{"data":{"is_empty":1}}` for every keyword because the upstream endpoint
   now requires a signed request. The query carries `fpc`, `timeStamp` and
