@@ -32,7 +32,7 @@ function base64Decode(s: string): string {
 }
 
 // Build a new string by reading `source` at each index in `indices`.
-// Source-specific tables (e.g. Bilibili WBI's) live in manifests, not here.
+// Source-specific tables live in manifests, not here.
 function permute(indices: number[], source: string): string {
   let out = ''
   for (const i of indices) {

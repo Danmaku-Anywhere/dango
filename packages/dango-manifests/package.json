@@ -28,7 +28,6 @@
     "smoke": "bun run scripts/smoke-test.ts"
   },
   "devDependencies": {
-    "@bufbuild/protobuf": "^2.17.0",
     "@danmaku-anywhere/dango": "workspace:*"
   }
 }

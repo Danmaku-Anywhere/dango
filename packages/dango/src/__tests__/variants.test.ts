@@ -3,15 +3,15 @@ import { runPipeline } from '../engine/runner.js'
 import { zManifest } from '../manifest/schema.js'
 import { mockFetcher } from './fixtures.js'
 
-// Variants let one logical pipeline (e.g. danmaku for Bilibili) declare
+// Variants let one logical pipeline (e.g. danmaku in XML or protobuf) declare
 // multiple branches selected at run time by a `when` predicate against the
 // initial inputs. Provider identity stays the same, variants are an
 // implementation detail invisible to the user.
 
 const variantManifest = {
   apiVersion: 1,
-  id: 'bilibili-like',
-  name: 'Bilibili-like',
+  id: 'variant-test',
+  name: 'Variant test',
   version: '0.1.0',
   hosts: ['api.example.com', 'cdn.example.com'],
   configSchema: {

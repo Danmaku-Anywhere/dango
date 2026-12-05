@@ -23,6 +23,11 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Removed
 
+- **BREAKING:** `@danmaku-anywhere/dango-manifests`: the `bilibili` manifest,
+  with its fixtures, tests and the `gen-proto-descriptors.ts` script that only
+  built its protobuf schema. Hosts that bundle or fetch `bilibili.json` lose
+  that source.
+
 ### Fixed
 
 - `@danmaku-anywhere/dango-manifests`: tencent `episodes` and `parseUrl`
