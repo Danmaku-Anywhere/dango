@@ -23,6 +23,14 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Removed
 
+### Fixed
+
+### Security
+
+## [0.12.0] - 2026-12-05
+
+### Removed
+
 - **BREAKING:** `@danmaku-anywhere/dango-manifests`: the `bilibili` manifest,
   with its fixtures, tests and the `gen-proto-descriptors.ts` script that only
   built its protobuf schema. Hosts that bundle or fetch `bilibili.json` lose
@@ -45,8 +53,6 @@ The engine version and the manifest `apiVersion` are tracked independently.
   `{"data":{"is_empty":1}}` for every keyword because the upstream endpoint
   now requires a signed request. The query carries `fpc`, `timeStamp` and
   `code = md5(timeStamp + fpc + secret)`. (sohu manifest `0.5.0` → `0.5.1`.)
-
-### Security
 
 ## [0.11.0] - 2026-11-29
 
