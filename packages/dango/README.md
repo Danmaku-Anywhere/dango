@@ -1,6 +1,6 @@
 # @danmaku-anywhere/dango
 
-Declarative engine for fetching danmaku from arbitrary sources. Each source is described by a JSON manifest the engine interprets, with no per-source TypeScript needed. A host application uses dango to talk to DanDanPlay, Bilibili, Tencent, and user-added servers without shipping fetch code per source.
+Declarative engine for fetching danmaku from arbitrary sources. Each source is described by a JSON manifest the engine interprets, with no per-source TypeScript needed. A host application uses dango to talk to DanDanPlay, Tencent, and user-added servers without shipping fetch code per source.
 
 A dango is a stack of items on a skewer. Each source is a stack of pipeline steps that produce one of three outputs: search results, an episode list, or danmaku comments.
 
@@ -12,7 +12,7 @@ A dango is a stack of items on a skewer. Each source is a stack of pipeline step
   - `assign`: pure transform over the current context
   - `forEach`: iterate over a JSONata-computed array, with `concurrency` and `throttleMs` controls
 - **Expressions**: every templatable value (URL, query, body, header, extract, output, etc.) is a [JSONata 2](https://jsonata.org) expression evaluated against the pipeline context. A closed helper namespace (`$md5`, `$base64Encode`, `$regexExtract`, `$permute`, etc.) provides primitives; manifests cannot register new helpers at runtime.
-- **Variants**: a pipeline may declare a list of `{ when, steps, output }` branches; the first whose `when` matches the inputs wins. Used for sources with config-driven fetch paths (e.g. Bilibili's XML vs protobuf danmaku).
+- **Variants**: a pipeline may declare a list of `{ when, steps, output }` branches; the first whose `when` matches the inputs wins. Used for sources with config-driven fetch paths.
 - **Per-row `map`** (optional), a pipeline may declare a `map` expression applied row-by-row to each element of the array `output` produces (each element bound as `$`). It is a perf-shaping equivalent of folding the same expression into `output` as `[rows.(expr)]`, but runs in a tight loop instead of materializing one large projection over the whole array. Useful for large danmaku sets.
 - **Wire-level header rewrites**: `rewriteHeaders` is the engine's escape hatch for Origin/Referer/User-Agent overrides. The engine passes them to the host's `FetchLike`; a browser host typically applies them via a request-header rewrite mechanism such as `chrome.declarativeNetRequest`.
 - **Protobuf**: `format: 'proto'` requests pull bytes from the upstream and decode them reflectively via [`@bufbuild/protobuf`](https://github.com/bufbuild/protobuf-es) against a descriptor carried in the manifest's `protoDescriptors` field (a base64 `google.protobuf.FileDescriptorSet`). Decoding is eval-free, so it runs under a strict `unsafe-eval` CSP without any host-injected types.

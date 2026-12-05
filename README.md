@@ -31,9 +31,9 @@ npm install @danmaku-anywhere/dango @danmaku-anywhere/dango-manifests
 
 ```ts
 import { ManifestRunner, zManifest } from '@danmaku-anywhere/dango'
-import bilibili from '@danmaku-anywhere/dango-manifests/manifests/bilibili.json' with { type: 'json' }
+import tencent from '@danmaku-anywhere/dango-manifests/manifests/tencent.json' with { type: 'json' }
 
-const runner = new ManifestRunner(zManifest.parse(bilibili))
+const runner = new ManifestRunner(zManifest.parse(tencent))
 const seasons = await runner.runSearch({ q: 'frieren' })
 ```
 

@@ -9,7 +9,7 @@ import { encodeProtoMessage } from './proto-fixtures.js'
  * Exercises the eval-free proto decode path: manifests carry a base64
  * `FileDescriptorSet` under `protoDescriptors`, the engine decodes wire
  * bytes reflectively via `@bufbuild/protobuf` (no codegen/injection).
- * Asserts a Bilibili-style segment decodes to the expected plain object and
+ * Asserts a danmaku segment decodes to the expected plain object and
  * that unknown schema / message references surface clear errors. The
  * descriptor below was generated from a `dm.v1.Segment` proto3 schema with
  * fields: Item { int64 progress=2; int32 mode=3; uint32 color=8; string
@@ -67,13 +67,13 @@ describe('proto decode against hand-constructed wire bytes', () => {
 })
 
 describe('format: proto', () => {
-  it('decodes a Bilibili-style danmaku segment via manifest-carried descriptor', async () => {
+  it('decodes a danmaku segment via manifest-carried descriptor', async () => {
     const manifest = zManifest.parse({
       apiVersion: 1,
-      id: 'bilibili-proto-test',
-      name: 'Bilibili proto test',
+      id: 'proto-test',
+      name: 'Proto test',
       version: '0.1.0',
-      hosts: ['api.bilibili.com'],
+      hosts: ['api.example.com'],
       protoDescriptors: {
         dm: dmSegDescriptor,
       },
@@ -85,7 +85,7 @@ describe('format: proto', () => {
             id: 'seg',
             request: {
               method: 'GET',
-              url: "'https://api.bilibili.com/x/v2/dm/web/seg.so?oid=' & $string(cid)",
+              url: "'https://api.example.com/dm/seg?oid=' & $string(cid)",
               format: 'proto',
               protoSchema: 'dm',
               protoMessage: 'dm.v1.Segment',
@@ -109,7 +109,7 @@ describe('format: proto', () => {
     ])
 
     const { fetcher } = mockFetcher({
-      'https://api.bilibili.com/x/v2/dm/web/seg.so': { body: payload },
+      'https://api.example.com/dm/seg': { body: payload },
     })
     const runner = new ManifestRunner(manifest, { fetcher })
     const result = await runner.runDanmaku({ cid: 12345 })

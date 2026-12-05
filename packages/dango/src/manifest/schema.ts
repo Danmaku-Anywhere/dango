@@ -64,8 +64,7 @@ export const zRequestSpec = z.object({
   /**
    * Extra HTTP status codes the engine treats as a successful response (body
    * parsed as usual; empty bodies decode to empty payloads). 2xx is always
-   * accepted. Use for upstreams that abuse 3xx as "no more data" signals
-   * (e.g. Bilibili's `seg.so` returns 304 past the last danmaku segment).
+   * accepted. Use for upstreams that abuse 3xx as "no more data" signals.
    */
   acceptStatus: z.array(z.number().int()).default([]),
   /**
@@ -118,7 +117,7 @@ const zHttpStep = z
     /**
      * Cache the extract bag stored at context[id] across runs of the same
      * ManifestRunner instance. Use for responses that change rarely and are
-     * fetched on every request (e.g. Bilibili WBI keys). The cache is keyed
+     * fetched on every request, such as signing keys. The cache is keyed
      * by `cache.key`, so do not cache responses that vary per request.
      */
     cache: zHttpStepCache.optional(),
@@ -204,8 +203,8 @@ export const zPipeline = z.object({
 export type Pipeline = z.infer<typeof zPipeline>
 
 // Variants let a single logical pipeline pick between branches based on a
-// `when` predicate against the initial inputs (e.g. Bilibili XML vs protobuf
-// danmaku). Provider identity stays the same across variants.
+// `when` predicate against the initial inputs (e.g. XML vs protobuf danmaku).
+// Provider identity stays the same across variants.
 export const zVariantPipeline = zPipeline.extend({
   /** Truthy `when` selects the variant; first match wins. Omit for default. */
   when: zExpr.optional(),
