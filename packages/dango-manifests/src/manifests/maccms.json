@@ -48,7 +48,7 @@
         }
       }
     ],
-    "output": "[search.list.{ 'providerIds': { 'vodId': $string(vod_id) }, 'indexedId': $string(vod_id), 'title': vod_name, 'imageUrl': $type(vod_pic) = 'string' and vod_pic != '' ? vod_pic : undefined, 'year': $type(vod_year) = 'string' and $contains(vod_year, /^\\d{4}$/) ? $number(vod_year) : undefined }]"
+    "output": "[search.list.{ 'providerIds': { 'vodId': $string(vod_id) }, 'indexedId': $string(vod_id), 'title': vod_name, 'type': $type(type_name) = 'string' and type_name != '' ? type_name : 'unknown', 'imageUrl': $type(vod_pic) = 'string' and vod_pic != '' ? vod_pic : undefined, 'year': $type(vod_year) = 'string' and $contains(vod_year, /^\\d{4}$/) ? $number(vod_year) : undefined }]"
   },
   "episodes": {
     "inputs": ["vodId"],
@@ -71,7 +71,7 @@
         }
       }
     ],
-    "output": "[$reduce([$map(vod.blocks, function($block, $i) { ($src := $exists(vod.from[$i]) and vod.from[$i] != '' ? vod.from[$i] : 'source_' & $string($i); [[$split($block, '#')[$contains($, '$') and $substringAfter($, '$') != '']].{ 'providerIds': { 'url': $substringAfter($, '$') }, 'indexedId': $substringAfter($, '$'), 'title': $src & ' - ' & $substringBefore($, '$') }]) })], $append, [])]"
+    "output": "[$reduce([$map(vod.blocks, function($block, $i) { ($src := $exists(vod.from[$i]) and vod.from[$i] != '' ? vod.from[$i] : 'source_' & $string($i); [$map([$split($block, '#')[$contains($, '$') and $substringAfter($, '$') != '']], function($entry, $j) { { 'providerIds': { 'url': $substringAfter($entry, '$') }, 'indexedId': $substringAfter($entry, '$'), 'title': $src & ' - ' & $substringBefore($entry, '$'), 'episodeNumber': $j + 1 } })]) })], $append, [])]"
   },
   "danmaku": {
     "inputs": ["url"],
@@ -86,6 +86,6 @@
         }
       }
     ],
-    "output": "($keep := stripColor = false; $skip := $exists(dm.danum) ? $count(dm.danmuku) - $number(dm.danum) : 0; [$filter(dm.danmuku, function($v, $i) { $i >= $skip }).($mode := $lookup({ 'top': 5, 'bottom': 4 }, $[1]); $hex := $type($[2]) = 'string' ? $replace($[2], /^#/, '') : ''; $color := $keep and $contains($hex, /^[0-9a-fA-F]{6}$/) ? $hexToInt($hex) : 16777215; { 'p': $string($number($[0])) & ',' & $string($exists($mode) ? $mode : 1) & ',' & $string($color), 'm': $string($[4]) })])"
+    "output": "($keep := stripColor = false; $rows := $type(dm.danmuku) = 'array' ? dm.danmuku : []; $skip := $type(dm.danum) = 'number' ? $count($rows) - dm.danum : 0; [$map($rows, function($v, $i) { $i >= $skip and $type($v) = 'array' ? ($mode := $lookup({ 'top': 5, 'bottom': 4 }, $string($v[1])); $hex := $type($v[2]) = 'string' ? $replace($v[2], /^#/, '') : ''; $color := $keep and $contains($hex, /^[0-9a-fA-F]{6}$/) ? $hexToInt($hex) : 16777215; { 'p': $string($number($v[0])) & ',' & $string($exists($mode) ? $mode : 1) & ',' & $string($color), 'm': $string($v[4]) }) : undefined })])"
   }
 }

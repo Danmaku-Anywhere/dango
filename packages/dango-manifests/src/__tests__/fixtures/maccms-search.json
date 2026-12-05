@@ -12,6 +12,7 @@
       "vod_pic": "https://img.example.com/101.jpg",
       "vod_year": "2023",
       "vod_class": "Anime",
+      "type_name": "Anime",
       "vod_play_from": "lineA$$$lineB",
       "vod_play_url": "Episode 1$https://play.example.com/a/1.m3u8#Episode 2$https://play.example.com/a/2.m3u8$$$Episode 1$https://play.example.com/b/1.m3u8"
     },
