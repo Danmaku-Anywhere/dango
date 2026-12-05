@@ -63,9 +63,9 @@ Display strings (`name`, `configSchema` `title`/`description` at any depth, and 
 ```jsonc
 "locales": {
   "zh-CN": {
-    "name": "B站",
+    "name": "示例弹幕源",
     "configSchema.properties.danmakuFormat.title": "弹幕格式",
-    "cookieSet.title": "登录B站"
+    "cookieSet.title": "登录示例站点"
   }
 }
 ```
