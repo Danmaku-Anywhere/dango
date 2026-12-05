@@ -1,0 +1,16 @@
+{
+  "code": 1,
+  "msg": "数据列表",
+  "page": 1,
+  "pagecount": 1,
+  "limit": "20",
+  "total": 1,
+  "list": [
+    {
+      "vod_id": 101,
+      "vod_name": "Example Show",
+      "vod_play_from": "lineA$$$lineB$$$",
+      "vod_play_url": "Episode 1$https://play.example.com/a/1.m3u8#Episode 2$https://play.example.com/a/2.m3u8#Broken entry$$$Episode 1$https://play.example.com/b/1.m3u8$$$Trailer$https://play.example.com/t/1.m3u8"
+    }
+  ]
+}

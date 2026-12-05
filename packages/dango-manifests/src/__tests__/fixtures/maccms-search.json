@@ -1,0 +1,27 @@
+{
+  "code": 1,
+  "msg": "数据列表",
+  "page": 1,
+  "pagecount": 1,
+  "limit": "20",
+  "total": 2,
+  "list": [
+    {
+      "vod_id": 101,
+      "vod_name": "Example Show",
+      "vod_pic": "https://img.example.com/101.jpg",
+      "vod_year": "2023",
+      "vod_class": "Anime",
+      "vod_play_from": "lineA$$$lineB",
+      "vod_play_url": "Episode 1$https://play.example.com/a/1.m3u8#Episode 2$https://play.example.com/a/2.m3u8$$$Episode 1$https://play.example.com/b/1.m3u8"
+    },
+    {
+      "vod_id": "202",
+      "vod_name": "Example Movie",
+      "vod_pic": "",
+      "vod_year": null,
+      "vod_play_from": "lineA",
+      "vod_play_url": "Full$https://play.example.com/c/1.m3u8"
+    }
+  ]
+}

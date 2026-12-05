@@ -6,9 +6,11 @@ This package is data, not code. There is no `index.ts`: consumers import each ma
 
 ## Shipped manifests
 
-`dandanplay`, `tencent`, `hanjutv`, `mango`, `migu`, `youku`, `iqiyi`, `aiyifan`, `bahamut`, `maiduidui`, `renren`, `sohu`. The files are in `src/manifests/`; per-source notes for authors are in [AGENTS.md](AGENTS.md).
+`dandanplay`, `tencent`, `hanjutv`, `mango`, `migu`, `youku`, `iqiyi`, `aiyifan`, `bahamut`, `maiduidui`, `renren`, `sohu`, `maccms`. The files are in `src/manifests/`; per-source notes for authors are in [AGENTS.md](AGENTS.md).
 
 `dandanplay` is one manifest for every DDP endpoint. `baseUrl` (config) defaults to the official `api.dandanplay.net`; point it at a proxy or self-hosted server to override. Auth is picked by config: `appId` + `appSecret` sign each request (`X-Signature: Base64(SHA256(appId + timestamp + path + appSecret))`, the secret is never sent); else `auth.enabled` + `auth.headers` attach custom headers; else no auth.
+
+`maccms` has no fixed host: the user configures a MacCMS site (`baseUrl`) and a danmaku API (`danmakuApiUrl`), and the manifest ships no defaults for either.
 
 Several sources, such as `tencent`, rely on `rewriteHeaders` for `Origin` / `Referer`, which a browser host's `FetchLike` applies, for example with `chrome.declarativeNetRequest`.
 

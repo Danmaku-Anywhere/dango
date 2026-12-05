@@ -1,0 +1,91 @@
+{
+  "apiVersion": 1,
+  "id": "maccms",
+  "name": "MacCMS",
+  "locales": {
+    "zh-CN": {
+      "name": "MacCMS",
+      "configSchema.properties.baseUrl.title": "站点地址",
+      "configSchema.properties.baseUrl.description": "MacCMS 影视站的根地址，用于搜索和获取剧集列表。",
+      "configSchema.properties.danmakuApiUrl.title": "弹幕 API 地址",
+      "configSchema.properties.danmakuApiUrl.description": "按播放地址返回弹幕的接口根地址（ac=dm）。",
+      "configSchema.properties.stripColor.title": "去除弹幕颜色"
+    }
+  },
+  "version": "0.1.0",
+  "hosts": ["*"],
+  "configSchema": {
+    "type": "object",
+    "required": ["baseUrl", "danmakuApiUrl"],
+    "properties": {
+      "baseUrl": {
+        "type": "string",
+        "title": "Site URL",
+        "description": "Root of a MacCMS video site, used for search and episode lists."
+      },
+      "danmakuApiUrl": {
+        "type": "string",
+        "title": "Danmaku API URL",
+        "description": "Root of an API that returns danmaku for a play URL (ac=dm)."
+      },
+      "stripColor": {
+        "type": "boolean",
+        "default": true,
+        "title": "Strip danmaku colors"
+      }
+    }
+  },
+  "search": {
+    "inputs": ["q"],
+    "steps": [
+      {
+        "type": "http",
+        "id": "search",
+        "request": {
+          "method": "GET",
+          "url": "$replace(baseUrl, /\\/$/, '') & '/api.php/provide/vod/'",
+          "query": "{ 'ac': 'detail', 'wd': q }"
+        }
+      }
+    ],
+    "output": "[search.list.{ 'providerIds': { 'vodId': $string(vod_id) }, 'indexedId': $string(vod_id), 'title': vod_name, 'imageUrl': $type(vod_pic) = 'string' and vod_pic != '' ? vod_pic : undefined, 'year': $type(vod_year) = 'string' and $contains(vod_year, /^\\d{4}$/) ? $number(vod_year) : undefined }]"
+  },
+  "episodes": {
+    "inputs": ["vodId"],
+    "steps": [
+      {
+        "type": "http",
+        "id": "detail",
+        "request": {
+          "method": "GET",
+          "url": "$replace(baseUrl, /\\/$/, '') & '/api.php/provide/vod/'",
+          "query": "{ 'ac': 'detail', 'ids': vodId }"
+        }
+      },
+      {
+        "type": "assign",
+        "id": "vod",
+        "values": {
+          "from": "$type(detail.list[0].vod_play_from) = 'string' ? [$split(detail.list[0].vod_play_from, '$$$')] : []",
+          "blocks": "$type(detail.list[0].vod_play_url) = 'string' ? [$split(detail.list[0].vod_play_url, '$$$')[$ != '']] : []"
+        }
+      }
+    ],
+    "output": "[$reduce([$map(vod.blocks, function($block, $i) { ($src := $exists(vod.from[$i]) and vod.from[$i] != '' ? vod.from[$i] : 'source_' & $string($i); [[$split($block, '#')[$contains($, '$') and $substringAfter($, '$') != '']].{ 'providerIds': { 'url': $substringAfter($, '$') }, 'indexedId': $substringAfter($, '$'), 'title': $src & ' - ' & $substringBefore($, '$') }]) })], $append, [])]"
+  },
+  "danmaku": {
+    "inputs": ["url"],
+    "steps": [
+      {
+        "type": "http",
+        "id": "dm",
+        "request": {
+          "method": "GET",
+          "url": "$replace(danmakuApiUrl, /\\/$/, '') & '/'",
+          "query": "{ 'ac': 'dm', 'url': url }"
+        }
+      }
+    ],
+    "output": "($keep := stripColor = false; $skip := $exists(dm.danum) ? $count(dm.danmuku) - $number(dm.danum) : 0; [$filter(dm.danmuku, function($v, $i) { $i >= $skip }).($mode := $lookup({ 'top': 5, 'bottom': 4 }, $[1]); $hex := $type($[2]) = 'string' ? $replace($[2], /^#/, '') : ''; $color := $keep and $contains($hex, /^[0-9a-fA-F]{6}$/) ? $hexToInt($hex) : 16777215; { 'p': $string($number($[0])) & ',' & $string($exists($mode) ? $mode : 1) & ',' & $string($color), 'm': $string($[4]) })])"
+  }
+}
