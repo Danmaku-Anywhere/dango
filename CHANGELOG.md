@@ -27,6 +27,14 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Security
 
+## [0.13.0] - 2026-12-05
+
+### Added
+
+- `@danmaku-anywhere/dango-manifests`: a `maccms` manifest for MacCMS v10 sites.
+  It has no default hosts: the user configures the site URL (`baseUrl`) and the
+  danmaku API URL (`danmakuApiUrl`), plus `stripColor`.
+
 ## [0.12.0] - 2026-12-05
 
 ### Removed
