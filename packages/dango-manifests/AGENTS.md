@@ -16,6 +16,10 @@ Sources call their upstream API directly: point at the upstream host and list it
 
 One manifest for the official API, a proxy, or a self-hosted server; `hosts: ['*']` because `baseUrl` is config. Each pipeline's first `assign` step resolves endpoint and auth into `prep.req`; read it in `src/manifests/dandanplay.json`. Auth modes are listed in README.md. `baseUrl`, `appId`, `appSecret`, `auth`, `chConvert` are optional config, so they are not in pipeline `inputs` (the engine requires every listed input present). There is no separate `ddp-compat` manifest.
 
+## MacCMS (`maccms`)
+
+`hosts: ['*']` because both hosts are config. Search and episodes call the site's `api.php/provide/vod/` (`ac=detail`, with `wd` or `ids`); `vod_play_from` and `vod_play_url` are parallel lists split on `$$$`, each block is `title$url` entries joined by `#`, and a block without a matching `vod_play_from` entry is labelled `source_<index>`. The danmaku API (`ac=dm&url=`) prepends status rows to `danmuku`, so the pipeline keeps only the last `danum` entries. Never add a default or example host for either URL.
+
 ## Tencent (`tencent`)
 
 POST endpoints with JSON bodies. Tencent ignores a page_context it did not issue and answers with the first page again, so `episodes` and `parseUrl` fetch the first page and then each page its `module_params.tabs` lists, with that tab's own `page_context` (at most 20 more). Pages can repeat items, so rows are deduplicated by `vid` keeping the first copy; `$distinct` compares whole objects pairwise and is too slow at thousands of rows. `content_style` is a JSON string; the color falls back to white when it is missing or unparseable.
