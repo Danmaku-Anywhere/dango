@@ -6,7 +6,7 @@ A dango is a stack of items on a skewer. Each source is a stack of pipeline step
 
 ## What it is
 
-- **Schema** ([`src/manifest/schema.ts`](src/manifest/schema.ts)), zod definitions for manifests. A manifest has `apiVersion`, `id`, `name`, `hosts`, optional `configSchema`/`urlMatch`/`protoDescriptors`, and three pipelines: `search`, `episodes`, `danmaku`. `validateConfig` ([`src/manifest/configValidation.ts`](src/manifest/configValidation.ts)) checks a config against a manifest's `configSchema`.
+- **Schema** ([`src/manifest/schema.ts`](src/manifest/schema.ts)), zod definitions for manifests. A manifest has `apiVersion`, `id`, `name`, `hosts`, optional `configSchema`/`urlMatch`, and three pipelines: `search`, `episodes`, `danmaku`. `validateConfig` ([`src/manifest/configValidation.ts`](src/manifest/configValidation.ts)) checks a config against a manifest's `configSchema`.
 - **Pipelines**: a list of named steps + a final JSONata `output` expression. Three step types:
   - `http`: one request, with optional response extraction
   - `assign`: pure transform over the current context
@@ -15,7 +15,6 @@ A dango is a stack of items on a skewer. Each source is a stack of pipeline step
 - **Variants**: a pipeline may declare a list of `{ when, steps, output }` branches; the first whose `when` matches the inputs wins. Used for sources with config-driven fetch paths.
 - **Per-row `map`** (optional), a pipeline may declare a `map` expression applied row-by-row to each element of the array `output` produces (each element bound as `$`). It is a perf-shaping equivalent of folding the same expression into `output` as `[rows.(expr)]`, but runs in a tight loop instead of materializing one large projection over the whole array. Useful for large danmaku sets.
 - **Wire-level header rewrites**: `rewriteHeaders` is the engine's escape hatch for Origin/Referer/User-Agent overrides. The engine passes them to the host's `FetchLike`; a browser host typically applies them via a request-header rewrite mechanism such as `chrome.declarativeNetRequest`.
-- **Protobuf**: `format: 'proto'` requests pull bytes from the upstream and decode them reflectively via [`@bufbuild/protobuf`](https://github.com/bufbuild/protobuf-es) against a descriptor carried in the manifest's `protoDescriptors` field (a base64 `google.protobuf.FileDescriptorSet`). Decoding is eval-free, so it runs under a strict `unsafe-eval` CSP without any host-injected types.
 
 ## What lives here vs the host
 
@@ -45,7 +44,6 @@ Lower-level entry points:
 
 - `runPipeline(manifest, variants, inputs, options)`: direct pipeline execution
 - `JsonataEvaluator`: per-instance compile cache
-- `ProtoRegistry`: manifest-scoped protobuf schema cache
 - `findManifestForUrl(manifests, url)`: URL → manifest resolver
 
 See [`src/index.ts`](src/index.ts) for the complete export surface.

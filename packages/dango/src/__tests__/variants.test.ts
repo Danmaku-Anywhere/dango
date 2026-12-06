@@ -3,7 +3,7 @@ import { runPipeline } from '../engine/runner.js'
 import { zManifest } from '../manifest/schema.js'
 import { mockFetcher } from './fixtures.js'
 
-// Variants let one logical pipeline (e.g. danmaku in XML or protobuf) declare
+// Variants let one logical pipeline (e.g. danmaku in XML or JSON) declare
 // multiple branches selected at run time by a `when` predicate against the
 // initial inputs. Provider identity stays the same, variants are an
 // implementation detail invisible to the user.
@@ -17,13 +17,13 @@ const variantManifest = {
   configSchema: {
     danmakuFormat: {
       type: 'enum' as const,
-      values: ['xml', 'protobuf'],
+      values: ['xml', 'json'],
       default: 'xml',
     },
   },
   danmaku: [
     {
-      when: "danmakuFormat = 'protobuf'",
+      when: "danmakuFormat = 'json'",
       inputs: ['cid'],
       steps: [
         {
@@ -31,12 +31,12 @@ const variantManifest = {
           id: 'seg',
           request: {
             method: 'GET' as const,
-            url: "'https://api.example.com/seg.bin?oid=' & $string(cid)",
+            url: "'https://api.example.com/danmaku?id=' & $string(cid)",
             format: 'json' as const,
           },
         },
       ],
-      output: "[{ 'path': 'protobuf', 'cid': cid }]",
+      output: "[{ 'path': 'json', 'cid': cid }]",
     },
     {
       inputs: ['cid'],
@@ -60,18 +60,18 @@ describe('Pipeline variants', () => {
   it('selects the variant whose when expression matches', async () => {
     const manifest = zManifest.parse(variantManifest)
     const { fetcher, calls } = mockFetcher({
-      'https://api.example.com/seg.bin': { body: '{}' },
+      'https://api.example.com/danmaku': { body: '{}' },
     })
     const result = await runPipeline(
       manifest,
       manifest.danmaku!,
-      { cid: 12345, danmakuFormat: 'protobuf' },
+      { cid: 12345, danmakuFormat: 'json' },
       { fetcher }
     )
 
     expect(calls).toHaveLength(1)
-    expect(calls[0].url).toBe('https://api.example.com/seg.bin?oid=12345')
-    expect(result).toEqual([{ path: 'protobuf', cid: 12345 }])
+    expect(calls[0].url).toBe('https://api.example.com/danmaku?id=12345')
+    expect(result).toEqual([{ path: 'json', cid: 12345 }])
   })
 
   it('falls through to the unconditional default when no when matches', async () => {
@@ -104,24 +104,24 @@ describe('Pipeline variants', () => {
           output: "[{ 'path': 'xml-default', 'cid': cid }]",
         },
         {
-          when: "danmakuFormat = 'protobuf'",
+          when: "danmakuFormat = 'json'",
           inputs: ['cid'],
           steps: variantManifest.danmaku[0].steps,
-          output: "[{ 'path': 'protobuf-conditional', 'cid': cid }]",
+          output: "[{ 'path': 'json-conditional', 'cid': cid }]",
         },
       ],
     }
     const manifest = zManifest.parse(defaultFirst)
     const { fetcher } = mockFetcher({
-      'https://api.example.com/seg.bin': { body: '{}' },
+      'https://api.example.com/danmaku': { body: '{}' },
     })
     const result = await runPipeline(
       manifest,
       manifest.danmaku!,
-      { cid: 1, danmakuFormat: 'protobuf' },
+      { cid: 1, danmakuFormat: 'json' },
       { fetcher }
     )
-    expect(result).toEqual([{ path: 'protobuf-conditional', cid: 1 }])
+    expect(result).toEqual([{ path: 'json-conditional', cid: 1 }])
   })
 
   it('errors when no variant matches and there is no default', async () => {
@@ -129,7 +129,7 @@ describe('Pipeline variants', () => {
       ...variantManifest,
       danmaku: [
         {
-          when: "danmakuFormat = 'protobuf'",
+          when: "danmakuFormat = 'json'",
           inputs: ['cid'],
           steps: variantManifest.danmaku[0].steps,
           output: variantManifest.danmaku[0].output,

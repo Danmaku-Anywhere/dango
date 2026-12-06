@@ -4,7 +4,6 @@ import { helpers } from '../helpers/registry.js'
 import type { RequestSpec } from '../manifest/schema.js'
 import { isPrivateHost } from './host-policy.js'
 import { evalExpr, evalString } from './jsonata-eval.js'
-import type { ProtoRegistry } from './proto.js'
 
 /**
  * Hard ceiling on a response body, in bytes. A request may opt into a smaller
@@ -56,8 +55,6 @@ export interface HttpRunOptions {
   allowPrivateHosts?: boolean
   /** Cancellation signal threaded into the fetcher. */
   signal?: AbortSignal
-  /** Required when any request uses `format: 'proto'`. */
-  protoRegistry?: ProtoRegistry
   /**
    * Per-request response body cap, in bytes. Defaults to
    * `DEFAULT_MAX_BODY_BYTES` and is clamped to `MAX_BODY_BYTES`.
@@ -416,25 +413,6 @@ async function parseBody(
   const bytes = () =>
     withTransportErrors(() => res.bytes(), url, options.signal)
   const text = () => withTransportErrors(() => res.text(), url, options.signal)
-  if (spec.format === 'proto') {
-    if (options.protoRegistry === undefined) {
-      throw new Error(
-        `request specifies format: 'proto' but no protoRegistry was provided`
-      )
-    }
-    if (spec.protoSchema === undefined || spec.protoMessage === undefined) {
-      throw new Error(
-        `format: 'proto' requires protoSchema and protoMessage fields`
-      )
-    }
-    const body = await bytes()
-    assertWithinCap(body, cap)
-    return options.protoRegistry.decode(
-      spec.protoSchema,
-      spec.protoMessage,
-      body
-    )
-  }
   if (spec.decompress) {
     const compressed = await bytes()
     assertWithinCap(compressed, cap)

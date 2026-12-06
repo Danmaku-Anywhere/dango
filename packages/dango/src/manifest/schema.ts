@@ -15,7 +15,7 @@ const zExpr = z.string()
 const zString = zExpr
 
 const zHttpMethod = z.enum(['GET', 'POST'])
-const zResponseFormat = z.enum(['json', 'xml', 'text', 'jsonp', 'proto'])
+const zResponseFormat = z.enum(['json', 'xml', 'text', 'jsonp'])
 
 // Headers allowed in `rewriteHeaders`. Auth-bearing names (Cookie, Auth) are
 // forbidden everywhere; these three are the ones the host applies via DNR.
@@ -55,10 +55,6 @@ export const zRequestSpec = z.object({
   format: zResponseFormat.default('json'),
   /** Browser-context only. Lets the browser attach cookies for the host. */
   credentials: z.enum(['include', 'omit']).default('omit'),
-  /** Key in Manifest.protoDescriptors; required when format is 'proto'. */
-  protoSchema: z.string().optional(),
-  /** Fully-qualified protobuf type (e.g. `pkg.SubMsg`); required when format is 'proto'. */
-  protoMessage: z.string().optional(),
   /** Host-applied overrides for headers fetch can't set (Origin/Referer/UA). */
   rewriteHeaders: zRewriteHeaders.optional(),
   /**
@@ -203,7 +199,7 @@ export const zPipeline = z.object({
 export type Pipeline = z.infer<typeof zPipeline>
 
 // Variants let a single logical pipeline pick between branches based on a
-// `when` predicate against the initial inputs (e.g. XML vs protobuf danmaku).
+// `when` predicate against the initial inputs (e.g. XML vs JSON danmaku).
 // Provider identity stays the same across variants.
 export const zVariantPipeline = zPipeline.extend({
   /** Truthy `when` selects the variant; first match wins. Omit for default. */
@@ -317,13 +313,6 @@ export const zManifest = z.object({
   urlMatch: z
     .array(z.object({ host: z.string(), path: z.string() }))
     .default([]),
-  /**
-   * Precompiled protobuf descriptors keyed by name; referenced via
-   * `request.protoSchema`. Each value is a base64-encoded
-   * `google.protobuf.FileDescriptorSet`. Decoded reflectively at runtime,
-   * so no codegen/eval is needed (safe under a strict `unsafe-eval` CSP).
-   */
-  protoDescriptors: z.record(z.string(), z.string()).default({}),
   /** A manifest replacing a built-in source must implement all three pipelines. */
   search: zPipelineField.optional(),
   episodes: zPipelineField.optional(),

@@ -13,7 +13,7 @@ export type MockHandler =
 /**
  * Test fetcher for fixture-backed pipeline tests. Handlers are keyed by exact
  * URL, falling back to the URL with its query string stripped. Bodies may be a
- * string or Uint8Array (the latter for `format: 'proto'`); both `text()` and
+ * string or Uint8Array; both `text()` and
  * `bytes()` convert as needed. Records every call for assertions.
  */
 export function mockFetcher(handlers: Record<string, MockHandler>): {

@@ -1,6 +1,5 @@
 import type { Manifest, VariantPipeline } from '../manifest/schema.js'
 import type { FetchLike } from './http.js'
-import { ProtoRegistry } from './proto.js'
 import { type HttpStepCache, type RunOptions, runPipeline } from './runner.js'
 import { matchUrl } from './url-match.js'
 
@@ -23,15 +22,12 @@ export type ManifestInputs = Record<string, unknown>
  * ```
  */
 export class ManifestRunner {
-  private readonly protoRegistry: ProtoRegistry
   private readonly httpCache: HttpStepCache = new Map()
 
   constructor(
     public readonly manifest: Manifest,
     private readonly options: ManifestRunnerOptions = {}
-  ) {
-    this.protoRegistry = new ProtoRegistry(manifest.protoDescriptors)
-  }
+  ) {}
 
   get id(): string {
     return this.manifest.id
@@ -170,7 +166,6 @@ export class ManifestRunner {
     const merged: RunOptions = {
       fetcher: opts?.fetcher ?? this.options.fetcher,
       signal: opts?.signal ?? this.options.signal,
-      protoRegistry: opts?.protoRegistry ?? this.protoRegistry,
       httpCache: opts?.httpCache ?? this.httpCache,
       maxForEachItems: opts?.maxForEachItems,
       maxBodyBytes: opts?.maxBodyBytes,

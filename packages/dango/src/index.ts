@@ -21,7 +21,6 @@ export {
   ManifestRunner,
   type ManifestRunnerOptions,
 } from './engine/ManifestRunner.js'
-export { ProtoRegistry } from './engine/proto.js'
 export {
   DEFAULT_MAX_FOR_EACH_ITEMS,
   type HttpCacheEntry,
