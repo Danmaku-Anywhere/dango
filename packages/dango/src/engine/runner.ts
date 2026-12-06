@@ -11,7 +11,6 @@ import {
   throwIfAborted,
 } from './http.js'
 import { evalExpr } from './jsonata-eval.js'
-import type { ProtoRegistry } from './proto.js'
 
 export type Context = Record<string, unknown>
 
@@ -31,11 +30,6 @@ export interface RunOptions {
   fetcher?: FetchLike
   /** Cancel the pipeline. Checked between steps and threaded into fetch. */
   signal?: AbortSignal
-  /**
-   * Required if any pipeline step uses `format: 'proto'`. `ManifestRunner`
-   * constructs one automatically.
-   */
-  protoRegistry?: ProtoRegistry
   /**
    * Backing store for http steps that declare `cache`. `ManifestRunner`
    * provides an instance-level Map; omit it to disable caching (every
@@ -257,7 +251,6 @@ async function runStep(
         allowedHosts: manifest.hosts,
         allowPrivateHosts: options.allowPrivateHosts,
         signal,
-        protoRegistry: options.protoRegistry,
         maxBodyBytes: options.maxBodyBytes,
       })
       const extracted = await runHttpExtract(result, step.extract, undefined)
@@ -330,7 +323,6 @@ async function runStep(
     allowedHosts: manifest.hosts,
     allowPrivateHosts: options.allowPrivateHosts,
     signal: options.signal,
-    protoRegistry: options.protoRegistry,
     maxBodyBytes: options.maxBodyBytes,
   })
   if (!step.id) {

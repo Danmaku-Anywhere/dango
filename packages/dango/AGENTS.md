@@ -9,7 +9,6 @@ Manifests are trusted code and dango is not a sandbox; the guards are listed in 
 ## Files
 
 - `src/manifest/schema.ts`: zod schema. Source of truth for what is allowed in a manifest.
-- `src/engine/proto.ts`: `ProtoRegistry`. Each `ManifestRunner` owns one; a base64 `FileDescriptorSet` from `protoDescriptors` decodes into a `FileRegistry` on first use, then caches.
 
 ## Gotchas
 

@@ -23,6 +23,11 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Removed
 
+- **BREAKING:** `@danmaku-anywhere/dango`: the `proto` response format, the
+  `request.protoSchema` and `request.protoMessage` fields, the manifest
+  `protoDescriptors` field, the `protoRegistry` run option and the
+  `ProtoRegistry` export. Manifests that use them no longer validate.
+
 ### Fixed
 
 ### Security

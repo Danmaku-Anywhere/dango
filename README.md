@@ -39,10 +39,10 @@ const seasons = await runner.runSearch({ q: 'frieren' })
 
 ## Packages
 
-| Package                                                         | Description                                                                                                                                |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`@danmaku-anywhere/dango`](packages/dango)                     | The engine. `ManifestRunner`, the manifest schema, the JSONata pipeline, http/proto/url-match. Library-shippable, no platform assumptions. |
-| [`@danmaku-anywhere/dango-manifests`](packages/dango-manifests) | Built-in manifests (JSON) for the danmaku sources, plus fixtures and per-source tests.                                                     |
+| Package                                                         | Description                                                                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`@danmaku-anywhere/dango`](packages/dango)                     | The engine. `ManifestRunner`, the manifest schema, the JSONata pipeline, http/url-match. Library-shippable, no platform assumptions. |
+| [`@danmaku-anywhere/dango-manifests`](packages/dango-manifests) | Built-in manifests (JSON) for the danmaku sources, plus fixtures and per-source tests.                                               |
 
 ## Development
 

@@ -2,7 +2,7 @@ import type { FetchLike } from '../engine/http.js'
 
 export interface MockResponse {
   status?: number
-  /** Response body. String for text/json/xml/jsonp; Uint8Array for proto. */
+  /** Response body. String for text/json/xml/jsonp. */
   body: string | Uint8Array
   headers?: Record<string, string>
 }
