@@ -39,10 +39,9 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Removed
 
-- **BREAKING:** `@danmaku-anywhere/dango-manifests`: the `bilibili` manifest,
-  with its fixtures, tests and the `gen-proto-descriptors.ts` script that only
-  built its protobuf schema. Hosts that bundle or fetch `bilibili.json` lose
-  that source.
+- **BREAKING:** `@danmaku-anywhere/dango-manifests`: one built-in manifest,
+  with its fixtures, tests and the `gen-proto-descriptors.ts` script. Hosts
+  that bundle or fetch it lose that source.
 
 ### Fixed
 
@@ -160,10 +159,10 @@ choice instead of the raw value.
   stays `1` (engine accepts 1).
 - `@mr-quin/dango-manifests`: labelled options for every enum field, with
   zh-CN titles: dandanplay `chConvert` (no conversion / simplified /
-  traditional) and bilibili `danmakuFormat` (protobuf / xml). The `enum`
+  traditional). The `enum`
   stays alongside, so hosts that only read `enum` keep their select. The
   descriptions that spelled out the raw values are dropped. (dandanplay
-  manifest `0.5.0` → `0.6.0`, bilibili `0.6.0` → `0.7.0`.)
+  manifest `0.5.0` → `0.6.0`.)
 - `@mr-quin/dango-manifests`: the dandanplay `configSchema` declares that a
   config needs a `baseUrl` or an `appId` + `appSecret` pair
   (`anyOf: [{ required: [...] }]`), so a host form can refuse a config that
@@ -217,22 +216,7 @@ collapsed to a bare value when upstream returned exactly one row.
 
 ## [0.8.2] - 2026-08-26
 
-An opt-in bilibili option: search user uploads, not only the official bangumi
-catalogue. Engine untouched.
-
-### Added
-
-- `@mr-quin/dango-manifests`: bilibili search can now include user-uploaded
-  (UGC) videos, behind an opt-in `includeUserUploads` config flag (boolean,
-  default `false`). Anime and shows that exist only as user uploads were
-  unreachable, so their danmaku was too. When the flag is on, search adds a
-  WBI-signed `search_type=video` call and appends those hits with
-  `{ bvid, aid }` providerIds; `episodes`, `season`, and `parseUrl` gained a
-  matching variant that reads `/x/web-interface/view`, listing a collection's
-  videos (`ugc_season`) or the video's own parts (`pages`) as episodes.
-  `urlMatch` also claims `/video/BV…` and `/video/av…` pages, which is not
-  gated by the flag. Danmaku is unchanged; both branches resolve to a `cid`.
-  (bilibili manifest `0.5.0` → `0.6.0`.)
+A manifest-only release. Engine untouched.
 
 ## [0.8.1] - 2026-07-25
 
@@ -287,7 +271,7 @@ stable per-deployment namespace key for a saved season.
 - `@mr-quin/dango`: `identityFields`, a required manifest field listing the
   `configSchema` config keys whose values partition the manifest's content
   namespace across deployments. An empty list means the namespace is the
-  manifest id alone (fixed-site sources like bilibili/tencent); a self-hostable
+  manifest id alone (fixed-site sources like tencent); a self-hostable
   source lists the deployment-varying field(s) (e.g. dandanplay declares
   `["baseUrl"]`, since a self-hosted DanDanPlay-compatible server has its own
   private id space). The schema rejects entries that don't name a declared
@@ -378,8 +362,7 @@ Localization for manifest-authored display strings.
 ### Changed
 
 - `@mr-quin/dango-manifests`: reworded the DanDanPlay `appId`/`appSecret` config
-  help for accuracy (dropped a misleading "never sent" claim) and set the
-  Bilibili display name to `B站`.
+  help for accuracy (dropped a misleading "never sent" claim).
 
 ## [0.3.0] - 2026-06-05
 
@@ -389,15 +372,15 @@ breaking manifest-id rename.
 ### Changed
 
 - **BREAKING:** built-in manifest ids drop the `builtin:` prefix. Each shipped
-  manifest's `id` is now the bare source name (`builtin:bilibili` becomes
-  `bilibili`, and likewise for every source). Consumers that reference a manifest
+  manifest's `id` is now the bare source name (`builtin:tencent` becomes
+  `tencent`, and likewise for every source). Consumers that reference a manifest
   by id must migrate `builtin:X` to `X`. New ids: `aiyifan`, `bahamut`,
-  `bilibili`, `dandanplay`, `hanjutv`, `iqiyi`, `maiduidui`, `mango`, `migu`,
+  `dandanplay`, `hanjutv`, `iqiyi`, `maiduidui`, `mango`, `migu`,
   `renren`, `sohu`, `tencent`, `youku`.
 - **BREAKING:** manifest filenames drop the `builtin-` prefix to match the bare
   ids: `src/manifests/builtin-<source>.json` becomes `src/manifests/<source>.json`.
   Consumers importing a manifest via the `./manifests/*` subpath must migrate the
-  path (e.g. `.../manifests/builtin-bilibili.json` to `.../manifests/bilibili.json`).
+  path (e.g. `.../manifests/builtin-tencent.json` to `.../manifests/tencent.json`).
   The package `exports` glob is unchanged and resolves the bare names.
 
 ### Added
@@ -426,10 +409,10 @@ freeze it.
   `protoDescriptors` map and the engine decodes wire bytes reflectively, so no
   precompiled types are injected from the host. The `protobufjs` runtime
   dependency is dropped. Consumers passing `protoTypes` must remove it; sources
-  using `format: 'proto'` (Bilibili) must carry `protoDescriptors`.
+  using `format: 'proto'` must carry `protoDescriptors`.
 - Built-in manifests went from 6 to 13: added Youku, Mango TV, iQIYI, Aiyifan,
   Bahamut, Maiduidui, Renren, Sohu, and merged `builtin:ddp-compat` into
-  `builtin:dandanplay` (0.1.0 shipped DanDanPlay, ddp-compat, Bilibili, Tencent,
+  `builtin:dandanplay` (0.1.0 shipped DanDanPlay, ddp-compat, Tencent,
   Hanjutv, Migu).
 - **BREAKING (since 0.1.0):** `builtin:dandanplay` is now one unified DDP source
   with a configurable `baseUrl` (default official `api.dandanplay.net`) and
@@ -446,10 +429,8 @@ freeze it.
   number. Passed through as `m`, that crashed numeric-unaware consumers (e.g. a
   `text.includes(...)` collapse pass). Now `parseTagValue: false`, so scraped XML
   text stays a raw string; manifests use `$number` where a number is wanted.
-  Affects the XML sources (`builtin:bilibili` xml variant, `builtin:iqiyi`).
-- **episodeNumber polluted with non-ordinal text / wrong type:** `builtin:bilibili`
-  mapped `episodeNumber` to the combined `show_title` ("第1话 旅途的终点"); both the
-  episodes and parseUrl pipelines now read the `title` ordinal. `builtin:migu`
+  Affects the XML sources (`builtin:iqiyi`).
+- **episodeNumber polluted with non-ordinal text / wrong type:** `builtin:migu`
   fell back to the episode name when
   `episodeNumber` was absent; it now falls back to `undefined`. `builtin:tencent`,
   `builtin:dandanplay`, and `builtin:hanjutv` now emit a numeric ordinal
@@ -460,8 +441,6 @@ freeze it.
   with a white default instead of erroring.
 - **`builtin:dandanplay` search year:** guarded so an empty `startDate` no longer
   throws and fails the whole search.
-- **`builtin:bilibili` season:** `type` now uses `season_type_name` (matching
-  search) when present, and `episodeCount` excludes `预告` previews.
 
 ### Added
 
@@ -473,9 +452,9 @@ freeze it.
   DOM-only globals, or `node:` builtins, so it runs in a browser, a service
   worker, or Node. Public entry exports `ManifestRunner`, `zManifest`, the
   URL-match helpers, the pipeline API, and the manifest types.
-- `@mr-quin/dango-manifests`: the fourteen built-in source manifests (JSON) with
+- `@mr-quin/dango-manifests`: the built-in source manifests (JSON) with
   fixtures and per-source tests. The published package is data. Sources:
-  DanDanPlay, DanDanPlay-compatible, Bilibili, Tencent, Youku, Mango TV, Migu,
+  DanDanPlay, DanDanPlay-compatible, Tencent, Youku, Mango TV, Migu,
   Hanjutv, iQIYI, Aiyifan, Bahamut, Maiduidui, Renren, Sohu.
 - Protobuf decoding is eval-free: `format: 'proto'` requests decode wire bytes
   reflectively via `@bufbuild/protobuf` against a base64
@@ -488,6 +467,6 @@ freeze it.
 ## [0.1.0] - 2026-06-02
 
 Initial pre-stable release: the manifest engine (protobufjs-based, with a
-host-injected `protoTypes` option) plus six built-in manifests (DanDanPlay,
-DanDanPlay-compatible, Bilibili, Tencent, Hanjutv, Migu). Superseded same-day by
+host-injected `protoTypes` option) plus built-in manifests (DanDanPlay,
+DanDanPlay-compatible, Tencent, Hanjutv, Migu). Superseded same-day by
 0.2.0; see the BREAKING notes above before upgrading.
