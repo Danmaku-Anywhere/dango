@@ -1,6 +1,6 @@
 {
   "name": "@danmaku-anywhere/dango",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Declarative danmaku source manifest engine",
   "author": "Mr-Quin",
   "license": "MIT",
