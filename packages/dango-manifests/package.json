@@ -1,6 +1,6 @@
 {
   "name": "@danmaku-anywhere/dango-manifests",
-  "version": "0.14.0",
+  "version": "0.15.0-dev",
   "description": "Built-in dango manifests for danmaku sources",
   "author": "Mr-Quin",
   "license": "MIT",
