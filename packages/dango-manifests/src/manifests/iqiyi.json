@@ -7,7 +7,7 @@
       "name": "爱奇艺"
     }
   },
-  "version": "0.5.0",
+  "version": "0.5.1",
   "hosts": [
     "mesh.if.iqiyi.com",
     "pcw-api.iq.com",
@@ -72,7 +72,7 @@
         },
         "extract": {
           "videoListEps": "[data.template.tabs[0].blocks[bk_type='video_list' and 'episodes' in tag].data.data.videos.data[content_type=1]]",
-          "albumGroups": "[data.template.tabs[0].blocks[bk_type='album_episodes' and 'episodes' in tag].data.data]"
+          "albumGroups": "($album := data.base_data.qipu_id; $groups := [data.template.tabs[0].blocks[bk_type='album_episodes' and 'episodes' in tag].data.data]; $own := [$groups[entity_id = $album]]; $count($own) > 0 ? $own : $groups)"
         }
       },
       {

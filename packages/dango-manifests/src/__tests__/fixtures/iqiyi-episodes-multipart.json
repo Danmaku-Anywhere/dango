@@ -1,0 +1,75 @@
+{
+  "data": {
+    "base_data": {
+      "qipu_id": 205025001,
+      "title": "琅琊榜之风起长林"
+    },
+    "template": {
+      "tabs": [
+        {
+          "blocks": [
+            {
+              "bk_type": "album_episodes",
+              "tag": [
+                "episodes",
+                "super_album"
+              ],
+              "bk_title": "选集",
+              "data": {
+                "data": [
+                  {
+                    "videos": "https://mesh.if.iqiyi.com/tvg/v2/selector?album_id=202121101&src=lw",
+                    "language": "",
+                    "tab_name": "第1部",
+                    "item_name": "",
+                    "order": 1,
+                    "entity_id": 202121101,
+                    "video_list_type": "num",
+                    "is_group": false,
+                    "album_spec_player_type": "default"
+                  },
+                  {
+                    "videos": {
+                      "feature_paged": {
+                        "1-50": [
+                          {
+                            "page_url": "https://www.iqiyi.com/v_19rrf3e07c.html",
+                            "play_url": "qips://ischarge=False;tvid=874217700;tvname=%E7%90%85%E7%90%8A%E6%A6%9C%E4%B9%8B%E9%A3%8E%E8%B5%B7%E9%95%BF%E6%9E%97%E7%AC%AC1%E9%9B%86;vid=105fa9ce821a795dad944a5ad946cabb;fid=205025001;",
+                            "short_display_name": "琅琊榜之风起长林第1集",
+                            "album_order": 1,
+                            "title": "琅琊榜之风起长林第1集",
+                            "qipu_id": 874217700,
+                            "content_type": 1,
+                            "subtitle": "断绝补给 平章重伤"
+                          },
+                          {
+                            "page_url": "https://www.iqiyi.com/v_19rrf3h64o.html",
+                            "play_url": "qips://ht=0;ischarge=False;tvid=874270500;tvname=%E7%90%85%E7%90%8A%E6%A6%9C%E4%B9%8B%E9%A3%8E%E8%B5%B7%E9%95%BF%E6%9E%97%E7%AC%AC2%E9%9B%86;vid=59ecc826f95c014824f011c103b94625;fid=205025001;",
+                            "short_display_name": "琅琊榜之风起长林第2集",
+                            "album_order": 2,
+                            "title": "琅琊榜之风起长林第2集",
+                            "qipu_id": 874270500,
+                            "content_type": 1,
+                            "subtitle": "暗访调查 沉船事故"
+                          }
+                        ]
+                      }
+                    },
+                    "language": "",
+                    "tab_name": "第2部",
+                    "item_name": "",
+                    "order": 2,
+                    "entity_id": 205025001,
+                    "video_list_type": "num",
+                    "is_group": false,
+                    "album_spec_player_type": "default"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

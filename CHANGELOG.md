@@ -30,6 +30,9 @@ The engine version and the manifest `apiVersion` are tracked independently.
 
 ### Fixed
 
+- A bundled manifest no longer mixes episodes from the other part of a
+  multi-part album into the requested part's episode list.
+
 ### Security
 
 ## [0.13.0] - 2026-12-05
