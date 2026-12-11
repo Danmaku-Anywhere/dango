@@ -3,6 +3,7 @@ import builtinIqiyi from '../manifests/iqiyi.json' with { type: 'json' }
 import searchFixture from './fixtures/iqiyi-search.json' with { type: 'json' }
 import decodeFixture from './fixtures/iqiyi-decode.json' with { type: 'json' }
 import episodesFixture from './fixtures/iqiyi-episodes.json' with { type: 'json' }
+import episodesMultipartFixture from './fixtures/iqiyi-episodes-multipart.json' with { type: 'json' }
 import infoFixture from './fixtures/iqiyi-info.json' with { type: 'json' }
 import segmentFixture from './fixtures/iqiyi-segment.json' with { type: 'json' }
 import { createContractRunner } from './contractRunner.js'
@@ -79,6 +80,40 @@ describe('iqiyi manifest', () => {
         episodeNumber: 2,
       },
     ])
+  })
+
+  it('episodes: keeps only the requested part of a multi-part album', async () => {
+    const { fetcher, calls } = mockFetcher({
+      'https://pcw-api.iq.com/api/decode/19rrf3e07c': {
+        body: JSON.stringify({ data: 874217700 }),
+      },
+      'https://www.iqiyi.com/prelw/tvg/v2/lw/base_info': {
+        body: JSON.stringify(episodesMultipartFixture),
+      },
+    })
+    const runner = createContractRunner(builtinIqiyi, {
+      fetcher,
+    })
+
+    const result = await runner.runEpisodes({ linkId: '19rrf3e07c' })
+
+    expect(result).toEqual([
+      {
+        providerIds: { tvid: '874217700' },
+        indexedId: '874217700',
+        title: '琅琊榜之风起长林第1集 断绝补给 平章重伤',
+        episodeNumber: 1,
+      },
+      {
+        providerIds: { tvid: '874270500' },
+        indexedId: '874270500',
+        title: '琅琊榜之风起长林第2集 暗访调查 沉船事故',
+        episodeNumber: 2,
+      },
+    ])
+    expect(calls.some((call) => call.url.includes('/tvg/v2/selector'))).toBe(
+      false
+    )
   })
 
   it('danmaku: derives the shard list and maps the decompressed bullet XML', async () => {
